@@ -1,0 +1,1413 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Chiikawa Snake</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.35), transparent 40%),
+        linear-gradient(180deg, #df8a95 0%, #d47683 55%, #b85d6b 100%);
+      color: #2b1d1f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      height: 100%;
+      max-height: 880px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .top-bar {
+      background: rgba(255, 250, 248, 0.96);
+      border: 3px solid #3a2629;
+      border-radius: 18px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 5px 0 #3a2629;
+      flex-shrink: 0;
+    }
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 36px;
+    }
+    .brand { display: flex; flex-direction: column; line-height: 1.05; flex-shrink: 0; }
+    .brand strong { font-size: 15px; font-weight: 900; color: #2b1d1f; white-space: nowrap; }
+    .brand span { font-size: 9.5px; font-weight: 800; color: #9c4a58; white-space: nowrap; }
+
+    .stats {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      flex-wrap: nowrap;
+      justify-content: flex-end;
+    }
+    .pill {
+      background: #d8ecc2;
+      border: 2px solid #3a2629;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 10.5px;
+      font-weight: 900;
+      color: #233619;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .pill.best { background: #fff0b8; }
+    .pill.shield {
+      background: #b8eeff;
+      color: #103747;
+      display: inline-flex;
+      align-items: center;
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    .pill.shield.active {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .utility-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .util-btn {
+      background: #fff3f5;
+      color: #2b1d1f;
+      border: 2px solid #3a2629;
+      border-radius: 10px;
+      padding: 6px 4px;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #3a2629;
+    }
+    .util-btn:active { transform: translateY(2px); box-shadow: none; }
+    .util-btn.off { opacity: 0.6; background: #e8e2e3; }
+
+    .board-card {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      background: #d7eab9;
+      border: 3.5px solid #3a2629;
+      border-radius: 22px;
+      padding: 6px;
+      box-shadow: 0 7px 0 #3a2629, 0 16px 32px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    canvas#game {
+      width: 100%;
+      height: 100%;
+      border-radius: 16px;
+      background: #d7eab9;
+      display: block;
+      touch-action: none;
+    }
+
+    .siren-banner {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      opacity: 0;
+      pointer-events: none;
+      background: #ff2e55;
+      color: #fff;
+      border: 2.5px solid #2b1d1f;
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 11.5px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      box-shadow: 0 3px 0 #2b1d1f;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      z-index: 4;
+      white-space: nowrap;
+    }
+    .siren-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      animation: sirenBlink 0.35s ease-in-out infinite alternate;
+    }
+    @keyframes sirenBlink {
+      from { background: #ff2e55; }
+      to { background: #ff9900; color: #1f1214; }
+    }
+
+    .intro-screen {
+      position: absolute;
+      inset: 6px;
+      border-radius: 16px;
+      background: #271c1a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      opacity: 1;
+      transition: opacity 0.55s ease;
+      overflow: hidden;
+    }
+    .intro-screen.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .intro-text {
+      color: #fffaf8;
+      text-align: center;
+      opacity: 0;
+      transform: scale(0.95);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+      padding: 0 18px;
+    }
+    .intro-text.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .intro-text h1 {
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: -0.4px;
+      text-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+    }
+    .intro-text .credit-sub {
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffe35c;
+      letter-spacing: 0.4px;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 6px;
+      border-radius: 16px;
+      background: rgba(39, 28, 26, 0.88);
+      backdrop-filter: blur(4px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      color: #fffaf8;
+      text-align: center;
+      padding: 14px;
+      z-index: 5;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .overlay.show { display: flex; opacity: 1; }
+
+    .hero-art {
+      width: 100%;
+      max-width: 260px;
+      height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.35));
+    }
+    .hero-art svg { width: 100%; height: 100%; overflow: visible; }
+    .squad-bounce {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: squadSquash 1.3s ease-in-out infinite;
+    }
+    @keyframes squadSquash {
+      0%, 100% { transform: scaleX(1.06) scaleY(0.92) translateY(2px); }
+      50% { transform: scaleX(0.95) scaleY(1.06) translateY(-3px); }
+    }
+
+    .overlay h2 { font-size: 24px; font-weight: 900; letter-spacing: -0.3px; }
+    .overlay p { font-size: 12px; font-weight: 700; opacity: 0.94; max-width: 320px; }
+
+    .mode-picker {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      width: 100%;
+      max-width: 340px;
+    }
+    .mode-btn {
+      background: #fffaf8;
+      color: #2b1d1f;
+      border: 2.5px solid #2b1d1f;
+      border-radius: 14px;
+      padding: 10px 5px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      box-shadow: 0 4px 0 #2b1d1f;
+    }
+    .mode-btn strong { font-size: 13px; font-weight: 900; }
+    .mode-btn span { font-size: 9.5px; font-weight: 800; color: #5c4347; line-height: 1.15; }
+    .mode-btn.active {
+      background: #d8ecc2;
+      box-shadow: 0 0 0 2.5px #ffe35c, 0 4px 0 #2b1d1f;
+    }
+
+    .btn-main {
+      background: linear-gradient(180deg, #fff4a3 0%, #f5c342 100%);
+      color: #2b1d1f;
+      border: 3px solid #2b1d1f;
+      border-radius: 16px;
+      padding: 13px 34px;
+      min-width: 210px;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #2b1d1f;
+      margin-top: 2px;
+    }
+    .btn-main:active { transform: translateY(3px); box-shadow: 0 2px 0 #2b1d1f; }
+
+    .controller-zone {
+      padding-top: 4px;
+      padding-bottom: 2px;
+      flex-shrink: 0;
+      display: flex;
+      justify-content: center;
+    }
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      max-width: 336px;
+    }
+    .pad-btn {
+      background: rgba(255, 250, 248, 0.98);
+      color: #2b1d1f;
+      border: 3px solid #3a2629;
+      border-radius: 18px;
+      min-height: 66px;
+      font-size: 26px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #3a2629;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      touch-action: none;
+    }
+    .pad-btn:active {
+      transform: translateY(3px);
+      background: #d8ecc2;
+      box-shadow: 0 2px 0 #3a2629;
+    }
+    .pad-empty { visibility: hidden; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top-bar">
+      <div class="top-row">
+        <div class="brand">
+          <strong>ちいかわ SNAKE</strong>
+          <span id="modeLabel">Easy · Classic</span>
+        </div>
+        <div class="stats">
+          <div class="pill shield" id="shieldPill">🛡️ Shield</div>
+          <div class="pill" id="scorePill">Score: 0</div>
+          <div class="pill best" id="bestPill">Best: 0</div>
+        </div>
+      </div>
+      <div class="utility-row">
+        <button class="util-btn" id="pauseBtn">Pause</button>
+        <button class="util-btn" id="bgmBtn">BGM: On</button>
+        <button class="util-btn" id="sfxBtn">SFX: On</button>
+        <button class="util-btn" id="restartBtn">Modes</button>
+      </div>
+    </div>
+
+    <div class="board-card">
+      <canvas id="game"></canvas>
+      <div class="siren-banner" id="sirenBanner">🚨 SIREN! BOMBS INCOMING</div>
+
+      <div class="intro-screen" id="introScreen">
+        <div class="intro-text" id="introText">
+          <h1 id="introTitle">Chiikawa Snake</h1>
+          <div class="credit-sub" id="introSub">ちいかわ SNAKE</div>
+        </div>
+      </div>
+
+      <div class="overlay" id="overlay">
+        <div class="hero-art" id="heroArt" aria-hidden="true"></div>
+        <h2 id="overlayTitle">Chiikawa Snake</h2>
+        <p id="overlayDesc">Pick a mode to start your run.</p>
+        <div class="mode-picker" id="modePicker">
+          <button class="mode-btn active" data-mode="easy">
+            <strong>Easy</strong>
+            <span>No Siren &amp; Goblin</span>
+          </button>
+          <button class="mode-btn" data-mode="normal">
+            <strong>Normal</strong>
+            <span>Siren + Shield</span>
+          </button>
+          <button class="mode-btn" data-mode="hard">
+            <strong>Hard</strong>
+            <span>Goblin + Siren + Shield</span>
+          </button>
+        </div>
+        <button class="btn-main" id="startBtn">Start Run</button>
+      </div>
+    </div>
+
+    <div class="controller-zone">
+      <div class="dpad">
+        <div class="pad-empty"></div>
+        <button class="pad-btn" data-dir="up" aria-label="Up">▲</button>
+        <div class="pad-empty"></div>
+        <button class="pad-btn" data-dir="left" aria-label="Left">◀</button>
+        <button class="pad-btn" data-dir="down" aria-label="Down">▼</button>
+        <button class="pad-btn" data-dir="right" aria-label="Right">▶</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GRID = 17;
+    const BOMB_LIFETIME_MS = 5800;
+    const SIREN_DELAY_MS = 850;
+    const GOBLIN_LENGTH = 3;
+
+    const MODE_CONFIG = {
+      easy:   { label: 'Easy · Classic',        siren: false, goblin: false, shieldEvery: 0,  baseTick: 205 },
+      normal: { label: 'Normal · Siren',        siren: true,  goblin: false, shieldEvery: 4,  baseTick: 195 },
+      hard:   { label: 'Hard · Goblin + Siren', siren: true,  goblin: true,  shieldEvery: 12, baseTick: 185 }
+    };
+
+    const SQUAD_SVG = `
+      <svg viewBox="0 0 220 84">
+        <g class="squad-bounce">
+          <g transform="translate(46, 54)">
+            <circle r="22" fill="#fff7ea" stroke="#261d1f" stroke-width="2.6"/>
+            <path d="M-8 -11 L-3 -17 L1 -9 L7 -14 L3 -5 Z" fill="none" stroke="#261d1f" stroke-width="2"/>
+            <circle cx="-7" cy="-1" r="2.7" fill="#261d1f"/>
+            <circle cx="8" cy="-1" r="2.7" fill="#261d1f"/>
+            <ellipse cx="-12" cy="4" rx="3.5" ry="2.1" fill="#f5a5b8"/>
+            <ellipse cx="13" cy="4" rx="3.5" ry="2.1" fill="#f5a5b8"/>
+            <path d="M-2 7 L14 14 L10 21 L-6 14 Z" fill="#cfd4dc" stroke="#261d1f" stroke-width="2.2"/>
+          </g>
+          <g transform="translate(88, 56)">
+            <circle cx="-11" cy="-14" r="5" fill="#7ba9cf" stroke="#261d1f" stroke-width="2"/>
+            <circle cx="11" cy="-14" r="5" fill="#7ba9cf" stroke="#261d1f" stroke-width="2"/>
+            <circle r="18" fill="#ffffff" stroke="#261d1f" stroke-width="2.5"/>
+            <path d="M-15 -7 Q0 -22 15 -7 Z" fill="#7ba9cf" stroke="#261d1f" stroke-width="2"/>
+            <circle cx="-5" cy="-1" r="2.3" fill="#261d1f"/>
+            <circle cx="5" cy="-1" r="2.3" fill="#261d1f"/>
+          </g>
+          <g transform="translate(128, 57)">
+            <circle cx="-9" cy="-14" r="4" fill="#ffffff" stroke="#261d1f" stroke-width="2"/>
+            <circle cx="9" cy="-14" r="4" fill="#ffffff" stroke="#261d1f" stroke-width="2"/>
+            <circle r="17" fill="#ffffff" stroke="#261d1f" stroke-width="2.5"/>
+            <circle cx="-5" cy="-1" r="2.3" fill="#261d1f"/>
+            <circle cx="5" cy="-1" r="2.3" fill="#261d1f"/>
+          </g>
+          <g transform="translate(166, 59)">
+            <ellipse cx="-5" cy="-19" rx="3.6" ry="10.5" fill="#f9e8b4" stroke="#261d1f" stroke-width="2"/>
+            <ellipse cx="5" cy="-19" rx="3.6" ry="10.5" fill="#f9e8b4" stroke="#261d1f" stroke-width="2"/>
+            <circle r="16" fill="#faecc0" stroke="#261d1f" stroke-width="2.5"/>
+            <circle cx="-5" cy="-1" r="2.3" fill="#261d1f"/>
+            <circle cx="5" cy="-1" r="2.3" fill="#261d1f"/>
+          </g>
+        </g>
+      </svg>`;
+
+    const GOBLIN_CATCH_SVG = `
+      <svg viewBox="0 0 260 96">
+        <g transform="translate(46, 58)">
+          <path d="M18 8 L39 -2 L42 6 L21 15 Z" fill="#9c6e44" stroke="#3e2c22" stroke-width="2.4"/>
+          <ellipse cx="-14" cy="-3" rx="11" ry="5" transform="rotate(-18 -14 -3)" fill="#b6e2a1" stroke="#3e2c22" stroke-width="2.4"/>
+          <ellipse cx="14" cy="-3" rx="11" ry="5" transform="rotate(18 14 -3)" fill="#b6e2a1" stroke="#3e2c22" stroke-width="2.4"/>
+          <path d="M0 -34 L5 -21 A21 21 0 1 1 -5 -21 Z" fill="#b6e2a1" stroke="#3e2c22" stroke-width="2.6"/>
+          <path d="M-16 11 L16 11 L20 26 L10 22 L0 27 L-10 22 L-20 26 Z" fill="#c29970" stroke="#3e2c22" stroke-width="2.3"/>
+          <circle cx="-6" cy="-4" r="3" fill="#3e2c22"/><circle cx="6" cy="-4" r="3" fill="#3e2c22"/>
+          <ellipse cx="-11" cy="2" rx="4" ry="2.2" fill="#f5a3b5"/><ellipse cx="11" cy="2" rx="4" ry="2.2" fill="#f5a3b5"/>
+        </g>
+        <g transform="translate(214, 58)">
+          <path d="M-18 8 L-39 -2 L-42 6 L-21 15 Z" fill="#9c6e44" stroke="#3e2c22" stroke-width="2.4"/>
+          <ellipse cx="-14" cy="-3" rx="11" ry="5" transform="rotate(-18 -14 -3)" fill="#b6e2a1" stroke="#3e2c22" stroke-width="2.4"/>
+          <ellipse cx="14" cy="-3" rx="11" ry="5" transform="rotate(18 14 -3)" fill="#b6e2a1" stroke="#3e2c22" stroke-width="2.4"/>
+          <path d="M0 -34 L5 -21 A21 21 0 1 1 -5 -21 Z" fill="#b6e2a1" stroke="#3e2c22" stroke-width="2.6"/>
+          <path d="M-16 11 L16 11 L20 26 L10 22 L0 27 L-10 22 L-20 26 Z" fill="#c29970" stroke="#3e2c22" stroke-width="2.3"/>
+          <circle cx="-6" cy="-4" r="3" fill="#3e2c22"/><circle cx="6" cy="-4" r="3" fill="#3e2c22"/>
+          <ellipse cx="-11" cy="2" rx="4" ry="2.2" fill="#f5a3b5"/><ellipse cx="11" cy="2" rx="4" ry="2.2" fill="#f5a3b5"/>
+        </g>
+        <g transform="translate(130, 56)">
+          <circle r="24" fill="#fff7ea" stroke="#261d1f" stroke-width="2.8"/>
+          <path d="M-10 -12 L-4 -19 L1 -10 L8 -16 L3 -5 Z" fill="none" stroke="#261d1f" stroke-width="2.2"/>
+          <circle cx="-8" cy="-1" r="3" fill="#261d1f"/><circle cx="9" cy="-1" r="3" fill="#261d1f"/>
+          <ellipse cx="-14" cy="5" rx="4" ry="2.4" fill="#f5a5b8"/><ellipse cx="14" cy="5" rx="4" ry="2.4" fill="#f5a5b8"/>
+          <path d="M-2 8 L17 16 L12 24 L-7 16 Z" fill="#cfd4dc" stroke="#261d1f" stroke-width="2.4"/>
+        </g>
+        <g transform="translate(130, 22)">
+          <path d="M-15 6 L15 6 L18 17 L9 14 L0 18 L-9 14 L-18 17 Z" fill="#c29970" stroke="#3e2c22" stroke-width="2"/>
+          <path d="M0 -24 L4 -14 A15 15 0 1 1 -4 -14 Z" fill="#b6e2a1" stroke="#3e2c22" stroke-width="2.2"/>
+          <circle cx="-5" cy="-5" r="2.2" fill="#3e2c22"/><circle cx="5" cy="-5" r="2.2" fill="#3e2c22"/>
+        </g>
+      </svg>`;
+
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const modeLabel = document.getElementById('modeLabel');
+    const shieldPill = document.getElementById('shieldPill');
+    const sirenBanner = document.getElementById('sirenBanner');
+    const scorePill = document.getElementById('scorePill');
+    const bestPill = document.getElementById('bestPill');
+    const introScreen = document.getElementById('introScreen');
+    const introText = document.getElementById('introText');
+    const introTitle = document.getElementById('introTitle');
+    const introSub = document.getElementById('introSub');
+    const overlay = document.getElementById('overlay');
+    const heroArt = document.getElementById('heroArt');
+    const overlayTitle = document.getElementById('overlayTitle');
+    const overlayDesc = document.getElementById('overlayDesc');
+    const startBtn = document.getElementById('startBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const bgmBtn = document.getElementById('bgmBtn');
+    const sfxBtn = document.getElementById('sfxBtn');
+    const restartBtn = document.getElementById('restartBtn');
+
+    const CREW_TYPES = ['chiikawa', 'hachiware', 'usagi', 'momonga'];
+    const SNACK_TYPES = ['onigiri', 'dango', 'star', 'ramen'];
+
+    let mode = 'easy';
+    let snake = [];
+    let prevSnake = [];
+    let dir = { x: 1, y: 0 };
+    let dirQueue = [];
+    let food = { x: 12, y: 8, kind: 'onigiri' };
+    let shieldPower = null;
+    let hasShield = false;
+    let bombs = [];
+    let sirenTimeout = null;
+    let sirenFlashUntil = 0;
+    let explosions = [];
+    let runId = 0;
+
+    let foodsEaten = 0;
+    let goblinSnake = [];
+    let prevGoblinSnake = [];
+    let goblinFoodsLeft = 0;
+    let goblinTickToggle = 0;
+
+    let score = 0;
+    let running = false;
+    let paused = false;
+    let sfxOn = true;
+    let bgmOn = true;
+    let lastTick = 0;
+    let tickMs = 205;
+    let audioCtx = null;
+    let bgmMasterGain = null;
+    let bgmTimer = null;
+    let bgmStep = 0;
+
+    heroArt.innerHTML = SQUAD_SVG;
+
+    const sleep = ms => new Promise(res => setTimeout(res, ms));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+
+    async function runIntroSequence() {
+      await sleep(160);
+      introText.classList.add('show');
+      await sleep(1250);
+
+      introText.classList.remove('show');
+      await sleep(480);
+
+      introTitle.textContent = 'Created by Sade';
+      introSub.textContent = 'PINHS · STEM';
+      introText.classList.add('show');
+      await sleep(1300);
+
+      introText.classList.remove('show');
+      introScreen.classList.add('fade-out');
+      overlay.classList.add('show');
+      await sleep(580);
+      introScreen.style.display = 'none';
+    }
+
+    function getBest(m) {
+      return Number(localStorage.getItem(`chiikawa_snake_best_${m}`) || 0);
+    }
+    function setBest(m, val) {
+      localStorage.setItem(`chiikawa_snake_best_${m}`, String(val));
+    }
+    function syncBestPill() {
+      bestPill.textContent = `Best: ${getBest(mode)}`;
+    }
+    function syncShieldPill() {
+      shieldPill.classList.toggle('active', hasShield && MODE_CONFIG[mode].shieldEvery > 0);
+    }
+
+    function applyModeUI() {
+      const cfg = MODE_CONFIG[mode];
+      modeLabel.textContent = cfg.label;
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+      });
+      syncBestPill();
+      syncShieldPill();
+    }
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        bgmMasterGain = audioCtx.createGain();
+        bgmMasterGain.gain.value = 2.4;
+        bgmMasterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    }
+
+    const BGM_MELODY = [
+      523.25, 659.25, 783.99, 659.25,
+      587.33, 783.99, 659.25, 0,
+      659.25, 880.00, 783.99, 659.25,
+      523.25, 587.33, 523.25, 0
+    ];
+    const BGM_BASS = [261.63, 0, 196.00, 0, 220.00, 0, 174.61, 0];
+
+    function startBGM() {
+      if (bgmTimer) return;
+      bgmTimer = setInterval(() => {
+        if (!bgmOn || !running || paused || !audioCtx || !bgmMasterGain || audioCtx.state !== 'running') return;
+        const now = audioCtx.currentTime;
+        const note = BGM_MELODY[bgmStep % BGM_MELODY.length];
+        const bass = BGM_BASS[bgmStep % BGM_BASS.length];
+        bgmStep++;
+
+        if (note > 0) {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(note, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.16, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+          osc.connect(gain);
+          gain.connect(bgmMasterGain);
+          osc.start(now);
+          osc.stop(now + 0.5);
+        }
+
+        if (bass > 0) {
+          const bOsc = audioCtx.createOscillator();
+          const bGain = audioCtx.createGain();
+          bOsc.type = 'triangle';
+          bOsc.frequency.setValueAtTime(bass, now);
+          bGain.gain.setValueAtTime(0.001, now);
+          bGain.gain.linearRampToValueAtTime(0.12, now + 0.03);
+          bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+          bOsc.connect(bGain);
+          bGain.connect(bgmMasterGain);
+          bOsc.start(now);
+          bOsc.stop(now + 0.75);
+        }
+      }, 370);
+    }
+
+    function playTone(freq, endFreq, dur, type = 'triangle', vol = 0.2) {
+      if (!sfxOn) return;
+      try {
+        ensureAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + dur);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.02);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.03);
+      } catch (_) {}
+    }
+
+    function playSiren() {
+      if (!sfxOn || !MODE_CONFIG[mode].siren) return;
+      playTone(620, 980, 0.16, 'sawtooth', 0.12);
+      setTimeout(() => { if (sfxOn) playTone(980, 560, 0.18, 'sawtooth', 0.12); }, 170);
+    }
+
+    function clearSirenTimer() {
+      if (sirenTimeout) {
+        clearTimeout(sirenTimeout);
+        sirenTimeout = null;
+      }
+      sirenBanner.classList.remove('show');
+    }
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(1, rect.width);
+      const h = Math.max(1, rect.height);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw(performance.now(), 1);
+    }
+
+    function isGoblinAt(x, y) {
+      return goblinSnake.some(g => g.x === x && g.y === y);
+    }
+
+    function spawnFood() {
+      const free = [];
+      for (let y = 0; y < GRID; y++) {
+        for (let x = 0; x < GRID; x++) {
+          if (
+            !snake.some(s => s.x === x && s.y === y) &&
+            !bombs.some(b => b.x === x && b.y === y) &&
+            !isGoblinAt(x, y) &&
+            !(shieldPower && shieldPower.x === x && shieldPower.y === y)
+          ) free.push({ x, y });
+        }
+      }
+      if (!free.length) return;
+      const cell = free[Math.floor(Math.random() * free.length)];
+      const kind = SNACK_TYPES[Math.floor(Math.random() * SNACK_TYPES.length)];
+      food = { x: cell.x, y: cell.y, kind };
+    }
+
+    function trySpawnShieldPower() {
+      const every = MODE_CONFIG[mode].shieldEvery;
+      if (!every) return;
+      if (hasShield || shieldPower) return;
+      if (foodsEaten <= 0 || foodsEaten % every !== 0) return;
+
+      const free = [];
+      for (let y = 0; y < GRID; y++) {
+        for (let x = 0; x < GRID; x++) {
+          if (food.x === x && food.y === y) continue;
+          if (snake.some(s => s.x === x && s.y === y)) continue;
+          if (bombs.some(b => b.x === x && b.y === y)) continue;
+          if (isGoblinAt(x, y)) continue;
+          free.push({ x, y });
+        }
+      }
+      if (!free.length) return;
+      shieldPower = free[Math.floor(Math.random() * free.length)];
+      playTone(660, 1080, 0.16, 'sine', 0.15);
+    }
+
+    function pickSafeBombCells(count) {
+      const head = snake[0];
+      const candidates = [];
+
+      for (let y = 0; y < GRID; y++) {
+        for (let x = 0; x < GRID; x++) {
+          if (food.x === x && food.y === y) continue;
+          if (shieldPower && shieldPower.x === x && shieldPower.y === y) continue;
+          if (isGoblinAt(x, y)) continue;
+          if (snake.some(s => s.x === x && s.y === y)) continue;
+          const dist = Math.abs(x - head.x) + Math.abs(y - head.y);
+          const inHeadLine = (x === head.x || y === head.y) && dist < 6;
+          if (dist >= 4 && !inHeadLine) candidates.push({ x, y });
+        }
+      }
+
+      if (candidates.length < count) {
+        for (let y = 0; y < GRID; y++) {
+          for (let x = 0; x < GRID; x++) {
+            if (food.x === x && food.y === y) continue;
+            if (snake.some(s => s.x === x && s.y === y)) continue;
+            if (!candidates.some(c => c.x === x && c.y === y)) candidates.push({ x, y });
+          }
+        }
+      }
+
+      const picked = [];
+      while (picked.length < count && candidates.length) {
+        const idx = Math.floor(Math.random() * candidates.length);
+        const cell = candidates.splice(idx, 1)[0];
+        if (picked.some(p => Math.abs(p.x - cell.x) + Math.abs(p.y - cell.y) < 2) && candidates.length > 0) continue;
+        picked.push(cell);
+      }
+      return picked;
+    }
+
+    function spawnGoblinSquad() {
+      if (!MODE_CONFIG[mode].goblin) return;
+      const head = snake[0];
+      const candidates = [];
+      for (let y = 0; y < GRID; y++) {
+        for (let x = 0; x < GRID; x++) {
+          if (food.x === x && food.y === y) continue;
+          if (snake.some(s => s.x === x && s.y === y)) continue;
+          if (bombs.some(b => b.x === x && b.y === y)) continue;
+          const dist = Math.abs(x - head.x) + Math.abs(y - head.y);
+          if (dist >= 6) candidates.push({ x, y });
+        }
+      }
+      const pool = candidates.length ? candidates : pickSafeBombCells(1);
+      if (pool.length) {
+        const start = pool[Math.floor(Math.random() * pool.length)];
+        goblinSnake = [];
+        const stepX = start.x >= head.x ? 1 : -1;
+        for (let i = 0; i < GOBLIN_LENGTH; i++) {
+          const gx = Math.max(0, Math.min(GRID - 1, start.x + i * stepX));
+          goblinSnake.push({ x: gx, y: start.y });
+        }
+        prevGoblinSnake = goblinSnake.map(g => ({ ...g }));
+        goblinFoodsLeft = 3;
+        goblinTickToggle = 0;
+        playTone(320, 480, 0.14, 'square', 0.08);
+      }
+    }
+
+    function moveGoblinSquad() {
+      if (!goblinSnake.length || !MODE_CONFIG[mode].goblin) return;
+      prevGoblinSnake = goblinSnake.map(g => ({ ...g }));
+      goblinTickToggle = (goblinTickToggle + 1) % 3;
+      if (goblinTickToggle !== 0) return;
+
+      const lead = goblinSnake[0];
+      const target = snake[0];
+      const dx = target.x - lead.x;
+      const dy = target.y - lead.y;
+
+      let nx = lead.x;
+      let ny = lead.y;
+      if (Math.abs(dx) >= Math.abs(dy)) nx += Math.sign(dx);
+      else ny += Math.sign(dy);
+
+      nx = Math.max(0, Math.min(GRID - 1, nx));
+      ny = Math.max(0, Math.min(GRID - 1, ny));
+
+      for (let i = goblinSnake.length - 1; i > 0; i--) {
+        goblinSnake[i] = { x: goblinSnake[i - 1].x, y: goblinSnake[i - 1].y };
+      }
+      goblinSnake[0] = { x: nx, y: ny };
+    }
+
+    function triggerSirenBombCycle(currentRunId) {
+      bombs = [];
+      clearSirenTimer();
+      if (!MODE_CONFIG[mode].siren) return;
+
+      sirenFlashUntil = performance.now() + SIREN_DELAY_MS + 400;
+      sirenBanner.classList.add('show');
+      playSiren();
+
+      sirenTimeout = setTimeout(() => {
+        sirenTimeout = null;
+        sirenBanner.classList.remove('show');
+        if (currentRunId !== runId || !running || paused || !MODE_CONFIG[mode].siren) return;
+        const bombCount = Math.random() < 0.5 ? 1 : 2;
+        const now = performance.now();
+        bombs = pickSafeBombCells(bombCount).map(c => ({
+          x: c.x,
+          y: c.y,
+          expiresAt: now + BOMB_LIFETIME_MS
+        }));
+      }, SIREN_DELAY_MS);
+    }
+
+    function resetGame(autoStart = false) {
+      const cfg = MODE_CONFIG[mode];
+      runId++;
+      clearSirenTimer();
+      bombs = [];
+      explosions = [];
+      shieldPower = null;
+      hasShield = false;
+      foodsEaten = 0;
+      goblinSnake = [];
+      prevGoblinSnake = [];
+      goblinFoodsLeft = 0;
+      goblinTickToggle = 0;
+
+      snake = [
+        { x: 8, y: 8, kind: 'warrior' },
+        { x: 7, y: 8, kind: 'hachiware' },
+        { x: 6, y: 8, kind: 'usagi' }
+      ];
+      prevSnake = snake.map(s => ({ ...s }));
+      dir = { x: 1, y: 0 };
+      dirQueue = [];
+      score = 0;
+      tickMs = cfg.baseTick;
+      lastTick = performance.now();
+      paused = false;
+      pauseBtn.textContent = 'Pause';
+      scorePill.textContent = 'Score: 0';
+      heroArt.innerHTML = SQUAD_SVG;
+      applyModeUI();
+      spawnFood();
+      running = autoStart;
+      if (introScreen.style.display === 'none') {
+        overlay.classList.toggle('show', !autoStart);
+      }
+      if (autoStart) {
+        startBGM();
+        triggerSirenBombCycle(runId);
+      }
+      draw(performance.now(), 1);
+    }
+
+    function openModeMenu() {
+      runId++;
+      running = false;
+      paused = false;
+      clearSirenTimer();
+      pauseBtn.textContent = 'Pause';
+      heroArt.innerHTML = SQUAD_SVG;
+      overlayTitle.textContent = 'Chiikawa Snake';
+      overlayDesc.textContent = 'Easy: No Siren & Goblin · Normal: Siren + Shield · Hard: Goblin + Siren + Shield';
+      startBtn.textContent = 'Start Run';
+      applyModeUI();
+      overlay.classList.add('show');
+    }
+
+    function setDirection(dx, dy) {
+      if (dx === 0 && dy === 0) return;
+      const last = dirQueue.length ? dirQueue[dirQueue.length - 1] : dir;
+      if (dx === -last.x && dy === -last.y) return;
+      if (dx === last.x && dy === last.y) return;
+      if (dirQueue.length < 2) dirQueue.push({ x: dx, y: dy });
+    }
+
+    function gameOver(reason, isGoblinCatch = false) {
+      running = false;
+      clearSirenTimer();
+      playTone(190, 52, 0.36, 'sawtooth', 0.28);
+      heroArt.innerHTML = isGoblinCatch ? GOBLIN_CATCH_SVG : SQUAD_SVG;
+      overlayTitle.textContent = reason.includes('Siren') ? '💥 SIREN KO!' : isGoblinCatch ? 'GOBLIN SQUAD CAUGHT YOU!' : 'Bonk! Game Over';
+      overlayDesc.textContent = `${reason} · Score: ${score}`;
+      startBtn.textContent = 'Play Again';
+      overlay.classList.add('show');
+    }
+
+    function consumeShield(clearBombs, clearGoblins) {
+      hasShield = false;
+      syncShieldPill();
+      if (clearBombs) {
+        bombs = [];
+        clearSirenTimer();
+      }
+      if (clearGoblins) {
+        goblinSnake = [];
+        prevGoblinSnake = [];
+        goblinFoodsLeft = 0;
+      }
+      playTone(760, 320, 0.24, 'triangle', 0.22);
+    }
+
+    function step(now) {
+      bombs = bombs.filter(b => b.expiresAt > now);
+
+      if (dirQueue.length) dir = dirQueue.shift();
+      const head = snake[0];
+      const nx = head.x + dir.x;
+      const ny = head.y + dir.y;
+
+      if (nx < 0 || nx >= GRID || ny < 0 || ny >= GRID || snake.some(s => s.x === nx && s.y === ny)) {
+        gameOver('Hit a wall or tail');
+        return;
+      }
+
+      if (MODE_CONFIG[mode].siren && bombs.some(b => b.x === nx && b.y === ny)) {
+        if (hasShield) {
+          explosions.push({ x: nx, y: ny, startedAt: now });
+          consumeShield(true, false);
+        } else {
+          explosions.push({ x: nx, y: ny, startedAt: now });
+          gameOver('You touched a Siren bomb');
+          return;
+        }
+      }
+
+      prevSnake = snake.map(s => ({ ...s }));
+      const ate = nx === food.x && ny === food.y;
+      const nextBuddy = CREW_TYPES[(snake.length - 1) % CREW_TYPES.length];
+      const newSnake = [{ x: nx, y: ny, kind: 'warrior' }];
+
+      for (let i = 0; i < snake.length; i++) {
+        if (!ate && i === snake.length - 1) break;
+        newSnake.push({ x: snake[i].x, y: snake[i].y, kind: i === 0 ? nextBuddy : snake[i].kind });
+      }
+      snake = newSnake;
+      while (prevSnake.length < snake.length) {
+        prevSnake.push({ ...prevSnake[prevSnake.length - 1] });
+      }
+
+      if (shieldPower && nx === shieldPower.x && ny === shieldPower.y) {
+        hasShield = true;
+        shieldPower = null;
+        syncShieldPill();
+        playTone(620, 1240, 0.2, 'sine', 0.22);
+      }
+
+      if (MODE_CONFIG[mode].goblin && goblinSnake.length) {
+        moveGoblinSquad();
+        if (goblinSnake.some(g => snake.some(s => s.x === g.x && s.y === g.y))) {
+          if (hasShield) {
+            consumeShield(false, true);
+          } else {
+            gameOver('Goblin squad caught you!', true);
+            return;
+          }
+        }
+      }
+
+      if (ate) {
+        foodsEaten++;
+        score += 10;
+        const prevBest = getBest(mode);
+        if (score > prevBest) {
+          setBest(mode, score);
+          syncBestPill();
+        }
+        scorePill.textContent = `Score: ${score}`;
+        tickMs = Math.max(115, tickMs - 1.4);
+        playTone(540, 880, 0.11, 'triangle');
+
+        if (MODE_CONFIG[mode].goblin) {
+          if (goblinSnake.length) {
+            goblinFoodsLeft--;
+            if (goblinFoodsLeft <= 0) {
+              goblinSnake = [];
+              prevGoblinSnake = [];
+            }
+          } else if (foodsEaten % 4 === 0) {
+            spawnGoblinSquad();
+          }
+        }
+
+        trySpawnShieldPower();
+        spawnFood();
+        triggerSirenBombCycle(runId);
+      }
+    }
+
+    function drawMeadow(w, h, cell, now) {
+      ctx.fillStyle = '#d7eab9';
+      ctx.fillRect(0, 0, w, h);
+
+      for (let y = 0; y < GRID; y++) {
+        for (let x = 0; x < GRID; x++) {
+          if ((x + y) % 2 === 0) {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+            ctx.fillRect(x * cell, y * cell, cell, cell);
+          }
+        }
+      }
+
+      if (MODE_CONFIG[mode].siren && now < sirenFlashUntil && running && !paused) {
+        const pulse = 0.12 + 0.12 * Math.sin(now * 0.035);
+        ctx.fillStyle = `rgba(255, 46, 85, ${pulse})`;
+        ctx.fillRect(0, 0, w, h);
+      }
+    }
+
+    function drawShieldPower(cell, now) {
+      if (!shieldPower) return;
+      const cx = (shieldPower.x + 0.5) * cell;
+      const cy = (shieldPower.y + 0.5) * cell;
+      const r = cell * 0.4;
+      const pulse = 1 + 0.08 * Math.sin(now * 0.008);
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(pulse, pulse);
+
+      ctx.fillStyle = 'rgba(86, 214, 255, 0.28)';
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.25, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = '#5ad4ff';
+      ctx.strokeStyle = '#1b3140';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(0, -r);
+      ctx.quadraticCurveTo(r * 0.95, -r * 0.65, r * 0.78, r * 0.22);
+      ctx.quadraticCurveTo(r * 0.55, r * 0.85, 0, r * 1.08);
+      ctx.quadraticCurveTo(-r * 0.55, r * 0.85, -r * 0.78, r * 0.22);
+      ctx.quadraticCurveTo(-r * 0.95, -r * 0.65, 0, -r);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(-r * 0.22, -r * 0.22, r * 0.22, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSnack(cell, now) {
+      const cx = (food.x + 0.5) * cell;
+      const cy = (food.y + 0.5) * cell;
+      const r = cell * 0.36;
+      const bob = Math.sin(now * 0.007) * 1.4;
+
+      ctx.save();
+      ctx.translate(0, bob);
+      if (food.kind === 'onigiri') {
+        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#2b1d1f'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.lineTo(cx + r, cy + r * 0.85); ctx.lineTo(cx - r, cy + r * 0.85); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#3a2d30'; ctx.fillRect(cx - r * 0.45, cy + r * 0.25, r * 0.9, r * 0.6);
+      } else if (food.kind === 'dango') {
+        ['#f59bb0', '#fffaf0', '#9fd68a'].forEach((col, i) => {
+          ctx.fillStyle = col; ctx.strokeStyle = '#2b1d1f'; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.arc(cx + (i - 1) * r * 0.55, cy + (1 - i) * r * 0.22, r * 0.38, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+        });
+      } else if (food.kind === 'ramen') {
+        ctx.fillStyle = '#f28b66'; ctx.strokeStyle = '#2b1d1f'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, cy, r * 0.92, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff5d6'; ctx.beginPath(); ctx.arc(cx, cy, r * 0.42, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.fillStyle = '#ffd64d'; ctx.strokeStyle = '#2b1d1f'; ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const ang = (i * Math.PI) / 5 - Math.PI / 2;
+          const rad = i % 2 === 0 ? r : r * 0.45;
+          const px = cx + Math.cos(ang) * rad, py = cy + Math.sin(ang) * rad;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawGoblinUnit(g, prev, cell, now, idx, t) {
+      const ix = prev ? lerp(prev.x, g.x, t) : g.x;
+      const iy = prev ? lerp(prev.y, g.y, t) : g.y;
+      const cx = (ix + 0.5) * cell;
+      const cy = (iy + 0.5) * cell;
+      const r = cell * (idx === 0 ? 0.46 : 0.43);
+      const bob = Math.sin(now * 0.01 + idx * 1.1) * 1.5;
+
+      ctx.save();
+      ctx.translate(cx, cy + bob);
+      const outline = '#3e2c22', skin = '#b6e2a1', skirt = '#c29970', batCol = '#9c6e44';
+
+      ctx.fillStyle = skin; ctx.strokeStyle = outline; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.ellipse(-r * 0.34, r * 0.72, r * 0.17, r * 0.14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(r * 0.34, r * 0.72, r * 0.17, r * 0.14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      ctx.save();
+      ctx.translate(r * 0.55, r * 0.15);
+      ctx.rotate(0.55 + Math.sin(now * 0.009 + idx) * 0.12);
+      ctx.fillStyle = batCol; ctx.strokeStyle = outline; ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.1, -r * 0.05); ctx.lineTo(r * 0.12, -r * 0.05);
+      ctx.lineTo(r * 0.24, r * 0.78); ctx.quadraticCurveTo(0, r * 0.94, -r * 0.18, r * 0.76);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = skirt; ctx.strokeStyle = outline; ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.62, r * 0.22); ctx.lineTo(r * 0.62, r * 0.22);
+      ctx.lineTo(r * 0.68, r * 0.64); ctx.lineTo(r * 0.38, r * 0.54);
+      ctx.lineTo(r * 0.15, r * 0.68); ctx.lineTo(-r * 0.12, r * 0.54);
+      ctx.lineTo(-r * 0.38, r * 0.67); ctx.lineTo(-r * 0.68, r * 0.6);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = skin;
+      ctx.beginPath(); ctx.moveTo(-r * 0.68, -r * 0.12); ctx.quadraticCurveTo(-r * 1.18, -r * 0.22, -r * 0.85, r * 0.15); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(r * 0.68, -r * 0.12); ctx.quadraticCurveTo(r * 1.18, -r * 0.22, r * 0.85, r * 0.15); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = skin; ctx.strokeStyle = outline; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, -r * 0.08, r * 0.72, -Math.PI * 0.38, Math.PI * 1.38);
+      ctx.quadraticCurveTo(-r * 0.18, -r * 0.9, 0, -r * 1.06);
+      ctx.quadraticCurveTo(r * 0.18, -r * 0.9, Math.cos(-Math.PI * 0.38) * r * 0.72, -r * 0.08 + Math.sin(-Math.PI * 0.38) * r * 0.72);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = '#f5a3b5';
+      ctx.beginPath(); ctx.ellipse(-r * 0.44, r * 0.08, r * 0.18, r * 0.1, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(r * 0.44, r * 0.08, r * 0.18, r * 0.1, 0, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = outline;
+      ctx.beginPath(); ctx.arc(-r * 0.26, -r * 0.12, r * 0.14, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(r * 0.26, -r * 0.12, r * 0.14, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(-r * 0.29, -r * 0.15, r * 0.055, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(r * 0.23, -r * 0.15, r * 0.055, 0, Math.PI * 2); ctx.fill();
+
+      ctx.strokeStyle = outline; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(-r * 0.07, r * 0.08, r * 0.075, 0, Math.PI); ctx.arc(r * 0.07, r * 0.08, r * 0.075, 0, Math.PI); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawGoblinSquad(cell, now, t) {
+      if (!MODE_CONFIG[mode].goblin) return;
+      for (let i = goblinSnake.length - 1; i >= 0; i--) {
+        drawGoblinUnit(goblinSnake[i], prevGoblinSnake[i], cell, now, i, t);
+      }
+    }
+
+    function drawBombs(cell, now) {
+      if (!MODE_CONFIG[mode].siren) return;
+      for (const b of bombs) {
+        const left = Math.max(0, b.expiresAt - now);
+        const ratio = left / BOMB_LIFETIME_MS;
+        const cx = (b.x + 0.5) * cell;
+        const cy = (b.y + 0.5) * cell;
+        const r = cell * 0.44;
+        const wobble = Math.sin(now * 0.01 + b.x) * 0.07;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(wobble);
+
+        ctx.fillStyle = 'rgba(255, 46, 85, 0.16)';
+        ctx.beginPath(); ctx.arc(0, 0, r * 1.18, 0, Math.PI * 2); ctx.fill();
+
+        ctx.strokeStyle = ratio < 0.3 ? '#ff2e55' : 'rgba(255, 255, 255, 0.85)';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(0, 0, r * 1.16, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio); ctx.stroke();
+
+        ctx.fillStyle = '#e04f4f'; ctx.strokeStyle = '#191418'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.36, r * 0.15); ctx.quadraticCurveTo(-r * 0.75, r * 0.92, -r * 0.12, r * 1.02);
+        ctx.quadraticCurveTo(0, r * 0.78, r * 0.15, r * 1.04); ctx.quadraticCurveTo(r * 0.82, r * 0.95, r * 0.44, r * 0.15);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = '#191418';
+        ctx.beginPath(); ctx.arc(-r * 0.56, -r * 0.58, r * 0.25, 0, Math.PI * 2); ctx.arc(r * 0.56, -r * 0.58, r * 0.25, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e04f4f';
+        ctx.beginPath(); ctx.arc(-r * 0.58, -r * 0.72, r * 0.12, 0, Math.PI * 2); ctx.arc(r * 0.58, -r * 0.72, r * 0.12, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#191418'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(0, -r * 0.05, r * 0.64, r * 0.58, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = '#191418';
+        ctx.beginPath(); ctx.ellipse(0, -r * 0.42, r * 0.46, r * 0.24, 0, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#191418';
+        ctx.beginPath(); ctx.arc(-r * 0.24, -r * 0.06, r * 0.11, 0, Math.PI * 2); ctx.arc(r * 0.24, -r * 0.06, r * 0.11, 0, Math.PI * 2); ctx.fill();
+
+        ctx.strokeStyle = '#191418'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(-r * 0.07, r * 0.15, r * 0.08, 0, Math.PI); ctx.arc(r * 0.07, r * 0.15, r * 0.08, 0, Math.PI); ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function drawExplosions(cell, now) {
+      explosions = explosions.filter(ex => now - ex.startedAt < 650);
+      for (const ex of explosions) {
+        const p = easeOutCubic((now - ex.startedAt) / 650);
+        const cx = (ex.x + 0.5) * cell;
+        const cy = (ex.y + 0.5) * cell;
+        ctx.save();
+        ctx.globalAlpha = 1 - p;
+        ctx.fillStyle = '#ff5a2a';
+        ctx.beginPath(); ctx.arc(cx, cy, cell * (0.4 + p * 1.8), 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function drawCharacter(seg, prev, cell, isHead, now, t) {
+      const ix = prev ? lerp(prev.x, seg.x, t) : seg.x;
+      const iy = prev ? lerp(prev.y, seg.y, t) : seg.y;
+      const cx = (ix + 0.5) * cell;
+      const cy = (iy + 0.5) * cell;
+      const r = cell * (isHead ? 0.47 : 0.42);
+      const isWarrior = seg.kind === 'warrior';
+
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      if (isHead && hasShield && MODE_CONFIG[mode].shieldEvery > 0) {
+        ctx.fillStyle = 'rgba(90, 212, 255, 0.25)';
+        ctx.strokeStyle = '#38c6ff';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(0, 0, r * (1.26 + 0.05 * Math.sin(now * 0.008)), 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+      }
+
+      if (isWarrior) {
+        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#261d1f'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-dir.x * r * 0.5, -dir.y * r * 0.5);
+        ctx.lineTo(-dir.x * r * 1.45 - dir.y * r * 0.4, -dir.y * r * 1.45 + dir.x * r * 0.4);
+        ctx.lineTo(dir.y * r * 0.45, -dir.x * r * 0.45);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+
+      ctx.strokeStyle = '#261d1f'; ctx.lineWidth = 2;
+      if (seg.kind === 'usagi') {
+        ctx.fillStyle = '#f9e8b4';
+        ctx.beginPath(); ctx.ellipse(-r * 0.35, -r * 1.05, r * 0.22, r * 0.55, -0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(r * 0.35, -r * 1.05, r * 0.22, r * 0.55, 0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else if (!isWarrior) {
+        ctx.fillStyle = seg.kind === 'hachiware' ? '#7ba9cf' : '#ffffff';
+        ctx.beginPath(); ctx.arc(-r * 0.62, -r * 0.65, r * 0.24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(r * 0.62, -r * 0.65, r * 0.24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+
+      ctx.fillStyle = seg.kind === 'usagi' ? '#faecc0' : isWarrior ? '#fff9ee' : '#ffffff';
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      if (seg.kind === 'hachiware') {
+        ctx.fillStyle = '#7ba9cf';
+        ctx.beginPath(); ctx.arc(0, -r * 0.15, r * 0.92, Math.PI * 1.12, Math.PI * 1.88); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+
+      if (isWarrior) {
+        ctx.strokeStyle = '#261d1f'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(-r * 0.55, -r * 0.45); ctx.lineTo(-r * 0.32, -r * 0.55); ctx.lineTo(-r * 0.42, -r * 0.28); ctx.closePath(); ctx.stroke();
+        ctx.fillStyle = '#cfd4dc';
+        ctx.beginPath(); ctx.moveTo(r * 0.15, r * 0.2); ctx.lineTo(r * 1.05, r * 0.58); ctx.lineTo(r * 0.85, r * 0.88); ctx.lineTo(r * 0.02, r * 0.55); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+
+      ctx.fillStyle = '#f5a5b8';
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.55, r * 0.18, r * 0.2, r * 0.12, 0, 0, Math.PI * 2);
+      ctx.ellipse(r * 0.55, r * 0.18, r * 0.2, r * 0.12, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#261d1f';
+      ctx.beginPath(); ctx.arc(-r * 0.32, -r * 0.02, r * 0.12, 0, Math.PI * 2); ctx.arc(r * 0.32, -r * 0.02, r * 0.12, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#261d1f'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(0, r * 0.22, r * 0.18, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+      ctx.restore();
+    }
+
+    function draw(now = performance.now(), t = 1) {
+      const rect = canvas.getBoundingClientRect();
+      const w = rect.width, h = rect.height;
+      if (w < 2 || h < 2) return;
+      const cell = Math.min(w, h) / GRID;
+      drawMeadow(w, h, cell, now);
+      drawSnack(cell, now);
+      drawShieldPower(cell, now);
+      drawBombs(cell, now);
+      drawGoblinSquad(cell, now, t);
+      for (let i = snake.length - 1; i >= 0; i--) {
+        drawCharacter(snake[i], prevSnake[i], cell, i === 0, now, t);
+      }
+      drawExplosions(cell, now);
+    }
+
+    function loop(ts) {
+      let t = 1;
+      if (running && !paused) {
+        bombs = bombs.filter(b => b.expiresAt > ts);
+        while (running && !paused && ts - lastTick >= tickMs) {
+          lastTick += tickMs;
+          step(ts);
+        }
+        t = Math.min(1, Math.max(0, (ts - lastTick) / tickMs));
+      }
+      draw(ts, t);
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('keydown', e => {
+      const k = e.key.toLowerCase();
+      if (k === 'arrowup' || k === 'w') { e.preventDefault(); setDirection(0, -1); }
+      else if (k === 'arrowdown' || k === 's') { e.preventDefault(); setDirection(0, 1); }
+      else if (k === 'arrowleft' || k === 'a') { e.preventDefault(); setDirection(-1, 0); }
+      else if (k === 'arrowright' || k === 'd') { e.preventDefault(); setDirection(1, 0); }
+      else if (k === ' ' && running) { e.preventDefault(); togglePause(); }
+    });
+
+    let touchStart = null;
+    canvas.addEventListener('touchstart', e => {
+      const t = e.touches[0];
+      touchStart = { x: t.clientX, y: t.clientY };
+    }, { passive: true });
+    canvas.addEventListener('touchend', e => {
+      if (!touchStart) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - touchStart.x, dy = t.clientY - touchStart.y;
+      touchStart = null;
+      if (Math.hypot(dx, dy) < 18) return;
+      if (Math.abs(dx) > Math.abs(dy)) setDirection(Math.sign(dx), 0);
+      else setDirection(0, Math.sign(dy));
+    }, { passive: true });
+
+    document.querySelectorAll('.pad-btn').forEach(btn => {
+      const triggerDir = e => {
+        e.preventDefault();
+        ensureAudio();
+        const d = btn.dataset.dir;
+        if (d === 'up') setDirection(0, -1);
+        if (d === 'down') setDirection(0, 1);
+        if (d === 'left') setDirection(-1, 0);
+        if (d === 'right') setDirection(1, 0);
+      };
+      btn.addEventListener('pointerdown', triggerDir);
+    });
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        mode = btn.dataset.mode;
+        applyModeUI();
+        resetGame(false);
+      });
+    });
+
+    function togglePause() {
+      if (!running) return;
+      paused = !paused;
+      lastTick = performance.now();
+      pauseBtn.textContent = paused ? 'Resume' : 'Pause';
+      if (paused) sirenBanner.classList.remove('show');
+    }
+
+    startBtn.addEventListener('click', () => { ensureAudio(); resetGame(true); });
+    pauseBtn.addEventListener('click', togglePause);
+    restartBtn.addEventListener('click', openModeMenu);
+    bgmBtn.addEventListener('click', () => {
+      ensureAudio();
+      bgmOn = !bgmOn;
+      if (bgmOn) startBGM();
+      bgmBtn.textContent = bgmOn ? 'BGM: On' : 'BGM: Off';
+      bgmBtn.classList.toggle('off', !bgmOn);
+    });
+    sfxBtn.addEventListener('click', () => {
+      sfxOn = !sfxOn;
+      sfxBtn.textContent = sfxOn ? 'SFX: On' : 'SFX: Off';
+      sfxBtn.classList.toggle('off', !sfxOn);
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+    resetGame(false);
+    requestAnimationFrame(() => {
+      resizeCanvas();
+      requestAnimationFrame(loop);
+      runIntroSequence();
+    });
+  </script>
+</body>
+</html>
