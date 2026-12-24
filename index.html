@@ -2,489 +2,1477 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>QANT — Quick-Math</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <title>QANT — GenMath & Physics Topics</title>
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: {
+        fontCache: 'global',
+        linebreaks: { automatic: true, width: 'container' }
+      },
+      options: {
+        enableMenu: false
+      }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
   <style>
     :root {
-      --bg: #ffffff;
-      --blue-deep: #0f294a;
-      --blue-dark: #163a66;
-      --blue-main: #2563eb;
-      --blue-bright: #3b82f6;
-      --blue-soft: #eff6ff;
-      --blue-hero: #e8f1fb;
-      --blue-line: #cbdcf2;
-      --ink: #132033;
-      --muted: #5b6d85;
-      --card-bg: #f4f8fd;
-      --border: #dce6f2;
+      --bg-top: #1d4ed8;
+      --paper: #ffffff;
+      --soft: #f8fafc;
+      --soft-2: #eff6ff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #e2e8f0;
+      --accent: #2563eb;
+      --accent-dark: #1e40af;
+      --warm: #fffbeb;
+      --warm-line: #fde68a;
+      --ok-bg: #ecfdf5;
+      --ok-line: #a7f3d0;
+      --ok-ink: #065f46;
+      --radius: 12px;
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --serif: Georgia, Cambria, "Times New Roman", Times, serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
+      min-height: 100dvh;
       font-family: var(--sans);
-      background: var(--bg);
       color: var(--ink);
-      line-height: 1.55;
+      background: linear-gradient(180deg, var(--bg-top) 0px, #3b82f6 240px, var(--paper) 420px);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    button, input { font: inherit; color: inherit; }
+
+    /* Prevent MathJax SVG from forcing horizontal swipe */
+    mjx-container {
+      max-width: 100% !important;
+      margin: 2px 0 !important;
+    }
+    mjx-container[jax="SVG"] > svg {
+      max-width: 100% !important;
+      height: auto !important;
     }
 
-    /* Top Header */
-    header {
-      background: var(--blue-soft);
-      padding: 14px 16px 10px;
-      border-bottom: 3px solid var(--blue-main);
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: #0f172a;
+      color: #fff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      padding-top: env(safe-area-inset-top);
+    }
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 10px max(16px, env(safe-area-inset-left)) 10px max(16px, env(safe-area-inset-right));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.06rem;
+      letter-spacing: -0.02em;
+      cursor: pointer;
+      background: none;
+      border: 0;
+      padding: 0;
+      flex-shrink: 0;
+    }
+    .qant-logo {
+      width: 34px;
+      height: 34px;
+      display: block;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 6px rgba(37, 99, 235, 0.45));
+    }
+    .nav-links {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      border: 0;
+      background: transparent;
+      color: #e2e8f0;
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nav-btn:hover, .nav-btn.active { background: rgba(255, 255, 255, 0.16); color: #fff; }
+
+    /* Container */
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 20px max(14px, env(safe-area-inset-left)) 56px max(14px, env(safe-area-inset-right));
     }
 
-    .top-bar {
+    /* Intro Card */
+    .intro-box {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+      margin-bottom: 22px;
+    }
+    .kicker {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .intro-box h1 {
+      margin: 4px 0 6px;
+      font-size: 1.7rem;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+    }
+    .intro-box p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 72ch;
+      font-size: 0.96rem;
+    }
+
+    /* Section Header */
+    .section-title-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      max-width: 720px;
-      margin: 0 auto;
+      margin: 6px 0 14px;
+      flex-wrap: wrap;
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      text-decoration: none;
-      color: var(--blue-deep);
-      font-family: Georgia, "Times New Roman", serif;
-      font-style: italic;
-      font-weight: 800;
-      font-size: 1.55rem;
+    .section-title-row h2 {
+      margin: 0;
+      font-size: 1.35rem;
       letter-spacing: -0.02em;
     }
-
-    .brand .badge {
-      background: var(--blue-deep);
-      color: #fff;
-      font-style: normal;
-      font-family: var(--sans);
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 4px;
-      margin-left: 7px;
-      letter-spacing: 0.04em;
+    .filter-row {
+      display: inline-flex;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 3px;
     }
-
-    .search-box {
-      flex: 1;
-      max-width: 210px;
-      position: relative;
-    }
-
-    .search-box input {
-      width: 100%;
-      padding: 7px 12px 7px 30px;
-      border-radius: 999px;
-      border: 1px solid var(--blue-line);
-      background: #fff;
-      font-size: 0.88rem;
-      color: var(--ink);
-      outline: none;
-    }
-
-    .search-box input:focus {
-      border-color: var(--blue-main);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-    }
-
-    .search-box .ico {
-      position: absolute;
-      left: 10px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 0.8rem;
+    .filter-btn {
+      border: 0;
+      background: transparent;
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      font-weight: 600;
       color: var(--muted);
-      pointer-events: none;
-    }
-
-    .menu-row {
-      max-width: 720px;
-      margin: 10px auto 0;
-      display: flex;
-      align-items: center;
-    }
-
-    .hamburger {
-      background: none;
-      border: none;
-      font-size: 1.3rem;
-      color: var(--blue-dark);
-      padding: 2px 6px 2px 0;
       cursor: pointer;
     }
+    .filter-btn.active { background: var(--soft-2); color: var(--accent); }
 
-    .drawer {
-      max-width: 720px;
-      margin: 8px auto 0;
-      padding-top: 8px;
-      border-top: 1px solid var(--blue-line);
-      display: none;
-      gap: 16px;
-      flex-wrap: wrap;
-      font-size: 0.88rem;
-      font-weight: 700;
-    }
-
-    .drawer.open { display: flex; }
-
-    .drawer a {
-      color: var(--blue-dark);
-      text-decoration: none;
-    }
-
-    /* Custom Blue Hero with subtle graph-paper grid */
-    .hero {
-      background-color: var(--blue-hero);
-      background-image:
-        linear-gradient(rgba(37, 99, 235, 0.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(37, 99, 235, 0.06) 1px, transparent 1px);
-      background-size: 24px 24px;
-      padding: 56px 22px 58px;
-      text-align: center;
-      border-bottom: 1px solid var(--blue-line);
-    }
-
-    .hero-tag {
-      display: inline-block;
-      font-size: 0.72rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.09em;
-      color: var(--blue-main);
-      background: #fff;
-      border: 1px solid var(--blue-line);
-      padding: 4px 12px;
-      border-radius: 999px;
-      margin-bottom: 16px;
-    }
-
-    .hero h1 {
-      margin: 0 auto 16px;
-      max-width: 520px;
-      font-size: 2.08rem;
-      line-height: 1.18;
-      font-weight: 800;
-      letter-spacing: -0.025em;
-      color: var(--blue-deep);
-    }
-
-    .hero p {
-      margin: 0 auto;
-      max-width: 440px;
-      font-size: 1.02rem;
-      color: #334e6f;
-    }
-
-    .hero a {
-      color: var(--blue-main);
-      font-weight: 600;
-      text-decoration: none;
-      border-bottom: 2px solid rgba(37, 99, 235, 0.3);
-    }
-
-    /* Main Content Sections */
-    section.wrap {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 36px 18px 10px;
-    }
-
-    h2.sec-title {
-      text-align: center;
-      font-size: 1.42rem;
-      font-weight: 800;
-      margin: 0 0 22px;
-      color: var(--blue-deep);
-    }
-
-    /* Latest Cards */
-    .latest-card {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-top: 3px solid var(--blue-main);
-      border-radius: 6px;
-      padding: 20px 16px;
-      margin-bottom: 16px;
-      text-align: center;
-      box-shadow: 0 2px 6px rgba(15, 41, 74, 0.04);
-    }
-
-    .latest-card .title {
-      color: var(--blue-main);
-      font-size: 1.06rem;
-      font-weight: 700;
-      margin: 0 0 6px;
-    }
-
-    .latest-card .meta {
-      color: var(--muted);
-      font-size: 0.8rem;
-      margin: 0;
-    }
-
-    /* Editorial / Intro Section */
-    .about-block {
-      max-width: 600px;
-      margin: 0 auto;
-      text-align: left;
-      font-size: 0.96rem;
-      color: #334e6f;
-      background: var(--card-bg);
-      border-left: 4px solid var(--blue-main);
-      padding: 20px 20px 18px;
-      border-radius: 0 8px 8px 0;
-    }
-
-    .about-block h2 {
-      text-align: left;
-      font-size: 1.3rem;
-      font-weight: 800;
-      color: var(--blue-deep);
-      margin: 0 0 10px;
-    }
-
-    .about-block p:last-child { margin-bottom: 0; }
-
-    /* 2-Column Popular Cards */
-    .popular-grid {
+    /* Topic Cards Grid */
+    .topics-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
     }
-
-    .pop-card {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-top: 3px solid var(--blue-bright);
-      border-radius: 6px;
-      padding: 22px 12px;
-      text-align: center;
-      box-shadow: 0 2px 6px rgba(15, 41, 74, 0.04);
-      min-height: 118px;
+    .topic-card {
+      text-align: left;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      cursor: pointer;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      gap: 8px;
+      min-width: 0;
+      transition: border-color 0.15s ease, transform 0.12s ease;
     }
-
-    .pop-card .title {
-      color: var(--blue-main);
+    .topic-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .topic-meta {
+      font-family: var(--mono);
+      font-size: 0.74rem;
       font-weight: 700;
-      font-size: 0.96rem;
-      margin-bottom: 6px;
+      color: var(--accent);
+      text-transform: uppercase;
     }
-
-    .pop-card .sub {
+    .topic-card h3 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 1.18rem;
+      line-height: 1.25;
+      color: var(--accent-dark);
+    }
+    .topic-card p {
+      margin: 0;
+      font-size: 0.9rem;
       color: var(--muted);
-      font-size: 0.78rem;
+    }
+    .topic-formula-preview {
+      margin-top: auto;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      font-size: 0.9rem;
+      color: var(--ink);
+      overflow-wrap: anywhere;
     }
 
-    /* 2-Column Category Grid (GenMath & Physics) */
-    .cat-grid {
+    .empty-state {
+      grid-column: 1 / -1;
+      background: var(--paper);
+      border: 1px dashed var(--line);
+      border-radius: var(--radius);
+      padding: 28px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    /* Article Reader View */
+    .reader {
+      display: none;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px 18px 30px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      min-width: 0;
+    }
+    .reader.open { display: block; }
+    .reader-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .back-btn {
+      border: 1.5px solid var(--accent);
+      background: var(--paper);
+      color: var(--accent);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .back-btn:hover { background: var(--soft-2); }
+    .reader h1 {
+      margin: 6px 0 8px;
+      font-family: var(--serif);
+      font-size: 1.85rem;
+      line-height: 1.18;
+      color: var(--ink);
+    }
+    .reader .lead {
+      font-size: 1.02rem;
+      color: var(--muted);
+      margin: 0 0 18px;
+    }
+    .block {
+      margin: 16px 0;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--soft);
+    }
+    .block.callout {
+      background: var(--warm);
+      border-color: var(--warm-line);
+    }
+    .block.legend {
+      background: var(--soft-2);
+      border-color: #bfdbfe;
+    }
+    .block.all-formulas {
+      background: #f8fafc;
+      border-color: #93c5fd;
+    }
+    .block h2 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+      color: var(--ink);
+    }
+    .legend-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 12px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 12px;
+      font-size: 0.9rem;
+    }
+    .legend-item {
+      background: var(--paper);
+      border: 1px solid #dbeafe;
+      border-radius: 8px;
+      padding: 8px 10px;
+      overflow-wrap: anywhere;
+    }
+    .all-formulas-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 12px;
+    }
+    .all-formulas-item {
+      background: var(--paper);
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.93rem;
+      color: var(--ink);
+      overflow-wrap: anywhere;
     }
 
-    .cat-tile {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 22px 12px;
-      text-align: center;
-      min-height: 92px;
+    /* Unified Single-Box Formula Cards (zero horizontal swipe) */
+    .formula-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      gap: 14px;
     }
-
-    .cat-tile .name {
+    .formula-card {
+      background: var(--paper);
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .formula-box {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.96rem;
+      overflow-wrap: anywhere;
+    }
+    .meta-row {
+      font-size: 0.92rem;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+    .meta-label {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.74rem;
       font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent-dark);
+      background: var(--soft-2);
+      border-radius: 5px;
+      padding: 1px 6px;
+      margin-right: 6px;
+    }
+    .solution-box {
+      background: var(--soft-2);
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      padding: 9px 11px;
+      font-size: 0.92rem;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+    .answer-box {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-line);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.93rem;
+      font-weight: 700;
+      color: var(--ok-ink);
+      overflow-wrap: anywhere;
+    }
+
+    .steps-list {
+      margin: 0;
+      padding-left: 20px;
       font-size: 0.95rem;
-      color: var(--blue-deep);
-      margin-bottom: 4px;
+    }
+    .reader-nav {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .lesson-counter {
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+      background: var(--soft-2);
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      padding: 5px 12px;
     }
 
-    .cat-tile .desc {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    /* Deep Blue Footer */
+    /* Black Footer */
     footer {
-      margin-top: 48px;
-      background: var(--blue-deep);
-      color: #e8f1fb;
-      text-align: center;
-      padding: 30px 20px 32px;
-      font-size: 0.85rem;
-      border-top: 3px solid var(--blue-main);
-    }
-
-    footer blockquote {
-      margin: 0 auto 14px;
-      max-width: 520px;
-      font-style: italic;
-      opacity: 0.95;
-    }
-
-    footer .links {
-      color: rgba(232, 241, 251, 0.75);
-      font-size: 0.8rem;
-    }
-
-    footer .links a {
+      background: #050507;
       color: #fff;
-      text-decoration: none;
-      margin: 0 6px;
-      font-weight: 600;
+      padding: 36px max(18px, env(safe-area-inset-left)) 28px max(18px, env(safe-area-inset-right));
+      margin-top: 32px;
+    }
+    .footer-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+    .footer-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #fff;
+    }
+    .footer-below {
+      background: #0b1120;
+      color: #94a3b8;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 12px max(18px, env(safe-area-inset-left)) calc(14px + env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-right));
+      text-align: center;
+      font-size: 0.82rem;
+      letter-spacing: 0.02em;
+    }
+
+    /* Portrait phones */
+    @media (max-width: 720px) and (orientation: portrait) {
+      .topics-grid, .legend-grid, .all-formulas-list { grid-template-columns: 1fr; }
+      .reader { padding: 18px 14px 24px; }
+      .reader h1 { font-size: 1.5rem; }
+      .topbar-inner { gap: 8px; }
+      .formula-box { font-size: 0.86rem; }
+    }
+
+    /* Landscape phones & short viewports */
+    @media (max-height: 520px) and (orientation: landscape) {
+      .topbar { position: static; }
+      .intro-box { padding: 16px; margin-bottom: 16px; }
+      .topics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    }
+
+    /* Wide landscape tablets / desktops */
+    @media (min-width: 980px) and (orientation: landscape) {
+      .topics-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
   </style>
 </head>
 <body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="brand" type="button" id="homeBrand">
+        <svg class="qant-logo" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="qantGrad" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="55%" stop-color="#2563eb" />
+              <stop offset="100%" stop-color="#1e1b4b" />
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="36" height="36" rx="11" fill="url(#qantGrad)" stroke="#93c5fd" stroke-opacity="0.45" stroke-width="1.5" />
+          <path d="M20 9.5L29.5 26.5H10.5L20 9.5Z" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round" />
+          <circle cx="20" cy="21" r="3" fill="#fde68a" />
+          <path d="M25.5 25.5L32.5 32.5" stroke="#fde68a" stroke-width="2.8" stroke-linecap="round" />
+        </svg>
+        <span>QANT</span>
+      </button>
 
-  <!-- Header -->
-  <header>
-    <div class="top-bar">
-      <a href="#top" class="brand">QANT<span class="badge">Quick-Math</span></a>
-      <div class="search-box">
-        <span class="ico">🔍</span>
-        <input type="text" id="searchInput" placeholder="Search..." />
-      </div>
+      <nav class="nav-links" aria-label="Primary">
+        <button class="nav-btn active" type="button" data-nav="all">All</button>
+        <button class="nav-btn" type="button" data-nav="genmath">GenMath</button>
+        <button class="nav-btn" type="button" data-nav="physics">Physics</button>
+      </nav>
     </div>
-    <div class="menu-row">
-      <button class="hamburger" id="menuBtn" aria-label="Menu">☰</button>
-    </div>
-    <nav class="drawer" id="drawer">
-      <a href="#latest">Latest</a>
-      <a href="#about">About</a>
-      <a href="#genmath">GenMath</a>
-      <a href="#physics">Physics</a>
-    </nav>
   </header>
 
-  <!-- Hero -->
-  <section class="hero" id="top">
-    <span class="hero-tag">Term 3 · GenMath &amp; Physics</span>
-    <h1>Learn to understand math, not memorize it.</h1>
-    <p>
-      Clear, intuitive lessons for Term 3 <a href="#genmath">GenMath</a> and <a href="#physics">Physics</a> — built to make shortcuts easy to see.
-    </p>
-  </section>
+  <main class="container" id="top">
+    <section class="intro-box">
+      <div class="kicker">QANT · Topic Hub</div>
+      <h1>QANT</h1>
+      <p>QANT is a fast, detailed study hub with variable meanings, all possible formulas, real-life scenarios, given values, full solutions, and final answers inside one vertical card.</p>
+    </section>
 
-  <!-- Latest Lessons (Empty placeholders, no topics yet) -->
-  <section class="wrap" id="latest">
-    <h2 class="sec-title">Latest Lessons</h2>
-    <div class="latest-card">
-      <p class="title">GenMath Lesson Coming Soon</p>
-      <p class="meta">No topic added yet</p>
-    </div>
-    <div class="latest-card">
-      <p class="title">Physics Lesson Coming Soon</p>
-      <p class="meta">No topic added yet</p>
-    </div>
-  </section>
+    <section id="hubView">
+      <div class="section-title-row">
+        <h2 id="hubHeading">GenMath Topics</h2>
+        <div class="filter-row">
+          <button class="filter-btn active" type="button" data-filter="all">All</button>
+          <button class="filter-btn" type="button" data-filter="genmath">GenMath (16)</button>
+          <button class="filter-btn" type="button" data-filter="physics">Physics (0)</button>
+        </div>
+      </div>
+      <div class="topics-grid" id="topicsGrid"></div>
+    </section>
 
-  <!-- Editorial Section -->
-  <section class="wrap" id="about">
-    <div class="about-block">
-      <h2>Why QANT Is Different</h2>
-      <p>
-        Most lessons offer low-level details in a long, step-by-step sequence. QANT focuses on the big picture first — spotting the pattern and the shortcut — and then the specifics.
-      </p>
-      <p>
-        Everything here is organized strictly for <strong>GenMath</strong> and <strong>Physics</strong> for Term 3. Topics will be added one by one as lessons are ready.
-      </p>
-    </div>
-  </section>
+    <article class="reader" id="readerView" aria-live="polite">
+      <div class="reader-bar">
+        <button class="back-btn" type="button" id="backToTopics">← Back to Topics</button>
+        <span class="topic-meta" id="readerMeta">GENMATH · GM · 01</span>
+      </div>
+      <h1 id="readerTitle">Topic Title</h1>
+      <p class="lead" id="readerLead"></p>
 
-  <!-- Popular Lessons Grid (Empty placeholders) -->
-  <section class="wrap">
-    <h2 class="sec-title">Popular Lessons</h2>
-    <div class="popular-grid">
-      <div class="pop-card">
-        <div class="title">Coming Soon</div>
-        <div class="sub">GenMath</div>
+      <div class="block legend">
+        <h2>What Does Each Letter Mean? (Variables)</h2>
+        <div class="legend-grid" id="readerLegend"></div>
       </div>
-      <div class="pop-card">
-        <div class="title">Coming Soon</div>
-        <div class="sub">Physics</div>
-      </div>
-    </div>
-  </section>
 
-  <!-- GenMath Category Grid -->
-  <section class="wrap" id="genmath">
-    <h2 class="sec-title">GenMath</h2>
-    <div class="cat-grid">
-      <div class="cat-tile">
-        <div class="name">Topic 1</div>
-        <div class="desc">Coming soon</div>
+      <div class="block all-formulas">
+        <h2>All Possible Formulas (Quick Cheat Sheet)</h2>
+        <ul class="all-formulas-list" id="readerAllFormulas"></ul>
       </div>
-      <div class="cat-tile">
-        <div class="name">Topic 2</div>
-        <div class="desc">Coming soon</div>
-      </div>
-      <div class="cat-tile">
-        <div class="name">Topic 3</div>
-        <div class="desc">Coming soon</div>
-      </div>
-      <div class="cat-tile">
-        <div class="name">Topic 4</div>
-        <div class="desc">Coming soon</div>
-      </div>
-    </div>
-  </section>
 
-  <!-- Physics Category Grid -->
-  <section class="wrap" id="physics">
-    <h2 class="sec-title">Physics</h2>
-    <div class="cat-grid">
-      <div class="cat-tile">
-        <div class="name">Topic 1</div>
-        <div class="desc">Coming soon</div>
+      <div class="block">
+        <h2>Core &amp; Transposed Formulas (Complete Breakdown)</h2>
+        <ul class="formula-list" id="readerFormulas"></ul>
       </div>
-      <div class="cat-tile">
-        <div class="name">Topic 2</div>
-        <div class="desc">Coming soon</div>
-      </div>
-      <div class="cat-tile">
-        <div class="name">Topic 3</div>
-        <div class="desc">Coming soon</div>
-      </div>
-      <div class="cat-tile">
-        <div class="name">Topic 4</div>
-        <div class="desc">Coming soon</div>
-      </div>
-    </div>
-  </section>
 
-  <!-- Footer -->
+      <div class="block callout">
+        <h2>Basic Way (Step-by-Step Study Guide)</h2>
+        <ol class="steps-list" id="readerSteps"></ol>
+      </div>
+
+      <div class="reader-nav">
+        <button class="back-btn" type="button" id="prevTopic">← Previous Topic</button>
+        <span class="lesson-counter" id="lessonCounter">(1/16)</span>
+        <button class="back-btn" type="button" id="nextTopic">Next Topic →</button>
+      </div>
+    </article>
+  </main>
+
   <footer>
-    <blockquote>
-      "If you can't explain it simply, you don't understand it well enough." — Einstein
-    </blockquote>
-    <div class="links">
-      <a href="#top">Home</a> ·
-      <a href="#genmath">GenMath</a> ·
-      <a href="#physics">Physics</a>
+    <div class="footer-inner">
+      <div>
+        <div class="footer-brand">
+          <svg class="qant-logo" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="36" height="36" rx="11" fill="#1d4ed8" stroke="#93c5fd" stroke-opacity="0.45" stroke-width="1.5" />
+            <path d="M20 9.5L29.5 26.5H10.5L20 9.5Z" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round" />
+            <circle cx="20" cy="21" r="3" fill="#fde68a" />
+            <path d="M25.5 25.5L32.5 32.5" stroke="#fde68a" stroke-width="2.8" stroke-linecap="round" />
+          </svg>
+          <span>QANT</span>
+        </div>
+        <div>Quantitative Study Hub</div>
+      </div>
+      <div>GenMath · 16 Topics · Physics · Coming Soon</div>
     </div>
   </footer>
+  <div class="footer-below">Sade · Descartes · PINHS · Engineering Strand</div>
 
   <script>
-    const menuBtn = document.getElementById("menuBtn");
-    const drawer = document.getElementById("drawer");
-    menuBtn.addEventListener("click", () => drawer.classList.toggle("open"));
-    drawer.querySelectorAll("a").forEach(a => {
-      a.addEventListener("click", () => drawer.classList.remove("open"));
-    });
+    (function () {
+      const TOPICS = [
+        {
+          id: "gm-01", code: "GM · 01",
+          title: "Simple Interest",
+          summary: "Interest earned strictly on the original principal over time.",
+          preview: "$I = Prt, \\quad A = P(1 + rt)$",
+          legend: [
+            "$I$ = Simple interest (amount earned/charged)",
+            "$P$ = Principal (initial deposit or loan)",
+            "$r$ = Annual interest rate (in decimal)",
+            "$t$ = Time in years",
+            "$A$ = Maturity / total amount ($P + I$)"
+          ],
+          allFormulas: [
+            "$I = Prt$",
+            "$A = P + I = P(1 + rt)$",
+            "$P = \\dfrac{I}{rt} = \\dfrac{A}{1 + rt}$",
+            "$r = \\dfrac{I}{Pt} = \\dfrac{A - P}{Pt}$",
+            "$t = \\dfrac{I}{Pr} = \\dfrac{A - P}{Pr}$"
+          ],
+          formulas: [
+            {
+              eq: "$I = Prt, \\quad A = P + I = P(1 + rt)$",
+              scenario: "You borrow ₱10,000 for a school project at 6% simple interest for 2 years.",
+              given: "$P = \\text{₱}10{,}000$, $r = 6\\% = 0.06$, $t = 2\\text{ years}$",
+              solution: "$I = 10{,}000(0.06)(2) = 1{,}200$; $A = 10{,}000 + 1{,}200 = 11{,}200$",
+              answer: "$I = \\text{₱}1{,}200$, Total payback $A = \\text{₱}11{,}200$"
+            },
+            {
+              eq: "$P = \\frac{I}{rt} = \\frac{A}{1 + rt}$",
+              scenario: "You want ₱1,500 in interest over 2.5 years from a co-op paying 6% simple interest.",
+              given: "$I = \\text{₱}1{,}500$, $r = 0.06$, $t = 2.5\\text{ years}$",
+              solution: "$P = \\frac{1{,}500}{0.06 \\times 2.5} = \\frac{1{,}500}{0.15} = 10{,}000$",
+              answer: "$P = \\text{₱}10{,}000$"
+            },
+            {
+              eq: "$r = \\frac{I}{Pt} = \\frac{A - P}{Pt}$",
+              scenario: "A ₱10,000 deposit earns ₱1,200 in 2 years.",
+              given: "$I = \\text{₱}1{,}200$, $P = \\text{₱}10{,}000$, $t = 2\\text{ years}$",
+              solution: "$r = \\frac{1{,}200}{10{,}000 \\times 2} = 0.06$",
+              answer: "$r = 6\\%$"
+            },
+            {
+              eq: "$t = \\frac{I}{Pr} = \\frac{A - P}{Pr}$",
+              scenario: "You want ₱900 interest on ₱10,000 at 6% simple interest.",
+              given: "$I = \\text{₱}900$, $P = \\text{₱}10{,}000$, $r = 0.06$",
+              solution: "$t = \\frac{900}{10{,}000 \\times 0.06} = \\frac{900}{600} = 1.5$",
+              answer: "$t = 1.5\\text{ years}$"
+            }
+          ],
+          steps: [
+            "Write down what each letter means in the problem and convert $r$ to decimal.",
+            "Convert $t$ to years if given in months or days.",
+            "Substitute into the transposed formula that isolates the missing letter."
+          ]
+        },
+        {
+          id: "gm-02", code: "GM · 02",
+          title: "Compound Interest (Maturity Value, Future Value, Nominal Rates, Terms)",
+          summary: "Interest earns interest each compounding period, accelerating growth.",
+          preview: "$F = P\\left(1 + \\frac{r}{m}\\right)^{mt}$",
+          legend: [
+            "$F$ = Future / maturity value",
+            "$P$ = Principal (present value)",
+            "$r$ = Nominal annual interest rate",
+            "$m$ = Compounding periods per year",
+            "$t$ = Time in years",
+            "$i = r/m$, $n = mt$, $I_c = F - P$"
+          ],
+          allFormulas: [
+            "$F = P\\left(1 + \\dfrac{r}{m}\\right)^{mt} = P(1 + i)^n$",
+            "$I_c = F - P$",
+            "$P = \\dfrac{F}{(1 + i)^n} = F(1 + i)^{-n}$",
+            "$i = \\left(\\dfrac{F}{P}\\right)^{1/n} - 1, \\quad r = mi$",
+            "$n = \\dfrac{\\ln(F/P)}{\\ln(1 + i)}, \\quad t = \\dfrac{n}{m}$"
+          ],
+          formulas: [
+            {
+              eq: "$F = P(1 + i)^n, \\quad I_c = F - P$",
+              scenario: "You save ₱5,000 at 12% compounded monthly for 1 year.",
+              given: "$P = \\text{₱}5{,}000$, $r = 0.12$, $m = 12$, $t = 1 \\implies i = 0.01, n = 12$",
+              solution: "$F = 5{,}000(1.01)^{12} \\approx 5{,}634.13$; $I_c = 5{,}634.13 - 5{,}000$",
+              answer: "$F \\approx \\text{₱}5{,}634.13$, $I_c \\approx \\text{₱}634.13$"
+            },
+            {
+              eq: "$P = \\frac{F}{(1 + i)^n} = F(1 + i)^{-n}$",
+              scenario: "You need ₱6,050 in 2 years at 10% compounded annually.",
+              given: "$F = \\text{₱}6{,}050$, $i = 0.10$, $n = 2$",
+              solution: "$P = \\frac{6{,}050}{(1.10)^2} = \\frac{6{,}050}{1.21} = 5{,}000$",
+              answer: "$P = \\text{₱}5{,}000$"
+            },
+            {
+              eq: "$i = \\left(\\frac{F}{P}\\right)^{1/n} - 1, \\quad r = m i$",
+              scenario: "A ₱5,000 investment grows to ₱6,050 after 2 annual periods.",
+              given: "$P = \\text{₱}5{,}000$, $F = \\text{₱}6{,}050$, $n = 2$, $m = 1$",
+              solution: "$i = (1.21)^{0.5} - 1 = 0.10$; $r = 1(0.10) = 0.10$",
+              answer: "$i = 10\\%$ per period, $r = 10\\%$"
+            },
+            {
+              eq: "$n = \\frac{\\ln(F/P)}{\\ln(1 + i)}, \\quad t = \\frac{n}{m}$",
+              scenario: "How long does it take ₱5,000 to reach ₱6,050 at 10% compounded annually?",
+              given: "$P = \\text{₱}5{,}000$, $F = \\text{₱}6{,}050$, $i = 0.10$, $m = 1$",
+              solution: "$n = \\frac{\\ln(1.21)}{\\ln(1.10)} = 2$; $t = \\frac{2}{1} = 2$",
+              answer: "$n = 2\\text{ periods}$ ($2\\text{ years}$)"
+            }
+          ],
+          steps: [
+            "Match $m$ to the compounding word (annual=1, semi-annual=2, quarterly=4, monthly=12).",
+            "Compute $i = r/m$ and $n = mt$ before touching exponents or logs.",
+            "Use fractional powers for $i$ and $\\ln$ for $n$."
+          ]
+        },
+        {
+          id: "gm-03", code: "GM · 03",
+          title: "Simple Annuity",
+          summary: "Equal periodic payments where payment intervals match compounding periods.",
+          preview: "$F = R\\left[\\frac{(1 + i)^n - 1}{i}\\right]$",
+          legend: [
+            "$R$ = Regular payment per period",
+            "$F$ = Future value of the annuity",
+            "$P$ = Present value of the annuity",
+            "$i$ = Interest rate per payment period",
+            "$n$ = Total number of payments"
+          ],
+          allFormulas: [
+            "$F = R\\left[\\dfrac{(1 + i)^n - 1}{i}\\right]$",
+            "$P = R\\left[\\dfrac{1 - (1 + i)^{-n}}{i}\\right]$",
+            "$R = \\dfrac{Fi}{(1 + i)^n - 1} = \\dfrac{Pi}{1 - (1 + i)^{-n}}$",
+            "$n = \\dfrac{\\ln\\left(\\frac{Fi}{R} + 1\\right)}{\\ln(1 + i)}$",
+            "$F_{\\text{due}} = F(1 + i), \\quad P_{\\text{due}} = P(1 + i)$"
+          ],
+          formulas: [
+            {
+              eq: "$F = R\\left[\\frac{(1 + i)^n - 1}{i}\\right]$",
+              scenario: "You deposit ₱2,000 at the end of every month for 6 months at 1%/month.",
+              given: "$R = \\text{₱}2{,}000$, $i = 0.01$, $n = 6$",
+              solution: "$F = 2{,}000\\left[\\frac{(1.01)^6 - 1}{0.01}\\right] = 2{,}000(6.152015)$",
+              answer: "$F \\approx \\text{₱}12{,}304.03$"
+            },
+            {
+              eq: "$P = R\\left[\\frac{1 - (1 + i)^{-n}}{i}\\right]$",
+              scenario: "A gadget installment plan is ₱2,000/month for 6 months at 1%/month.",
+              given: "$R = \\text{₱}2{,}000$, $i = 0.01$, $n = 6$",
+              solution: "$P = 2{,}000\\left[\\frac{1 - (1.01)^{-6}}{0.01}\\right] = 2{,}000(5.795476)$",
+              answer: "$P \\approx \\text{₱}11{,}590.95$"
+            },
+            {
+              eq: "$R = \\frac{Fi}{(1 + i)^n - 1}$",
+              scenario: "You want ₱12,304.03 in 6 monthly deposits at 1%/month.",
+              given: "$F = \\text{₱}12{,}304.03$, $i = 0.01$, $n = 6$",
+              solution: "$R = \\frac{12{,}304.03(0.01)}{(1.01)^6 - 1} \\approx 2{,}000$",
+              answer: "$R \\approx \\text{₱}2{,}000/\\text{month}$"
+            },
+            {
+              eq: "$n = \\frac{\\ln\\left(\\frac{Fi}{R} + 1\\right)}{\\ln(1 + i)}$",
+              scenario: "How many ₱2,000 monthly deposits reach ₱12,304.03 at 1%/month?",
+              given: "$F = \\text{₱}12{,}304.03$, $R = \\text{₱}2{,}000$, $i = 0.01$",
+              solution: "$n = \\frac{\\ln(0.06152015 + 1)}{\\ln(1.01)} = 6$",
+              answer: "$n = 6\\text{ months}$"
+            },
+            {
+              eq: "$F_{\\text{due}} = F(1 + i)$",
+              scenario: "Same ₱2,000/month savings plan, paid at the start of each month.",
+              given: "$F = \\text{₱}12{,}304.03$, $i = 0.01$",
+              solution: "$F_{\\text{due}} = 12{,}304.03(1.01) \\approx 12{,}427.07$",
+              answer: "$F_{\\text{due}} \\approx \\text{₱}12{,}427.07$"
+            }
+          ],
+          steps: [
+            "Confirm if payments are end-of-period (ordinary) or start-of-period (due).",
+            "Compute the bracket factor first so calculator mistakes are easier to catch.",
+            "Multiply by $(1+i)$ at the end if it is an annuity due."
+          ]
+        },
+        {
+          id: "gm-04", code: "GM · 04",
+          title: "General Annuity",
+          summary: "Periodic payments whose frequency differs from the interest compounding period.",
+          preview: "$i_{\\text{eq}} = (1 + i_c)^{c/p} - 1$",
+          legend: [
+            "$i_{\\text{eq}}$ = Equivalent rate per payment period",
+            "$i_c$ = Interest rate per compounding period",
+            "$p$ = Number of payments per year",
+            "$c$ = Number of interest compoundings per year"
+          ],
+          allFormulas: [
+            "$(1 + i_{\\text{eq}})^p = (1 + i_c)^c$",
+            "$i_{\\text{eq}} = (1 + i_c)^{c/p} - 1$",
+            "$i_c = (1 + i_{\\text{eq}})^{p/c} - 1$"
+          ],
+          formulas: [
+            {
+              eq: "$(1 + i_{\\text{eq}})^p = (1 + i_c)^c$",
+              scenario: "Quarterly payments must match an 8% annual compounding rate.",
+              given: "$p = 4$, $c = 1$, $i_c = 0.08$",
+              solution: "$(1 + i_{\\text{eq}})^4 = (1.08)^1 = 1.08$",
+              answer: "$1 + i_{\\text{eq}} \\approx 1.019427$"
+            },
+            {
+              eq: "$i_{\\text{eq}} = (1 + i_c)^{c/p} - 1$",
+              scenario: "Find the quarterly rate equivalent to 8% compounded annually.",
+              given: "$i_c = 0.08$, $c = 1$, $p = 4$",
+              solution: "$i_{\\text{eq}} = (1.08)^{1/4} - 1 \\approx 0.019427$",
+              answer: "$i_{\\text{eq}} \\approx 1.94\\%\\text{ per quarter}$"
+            },
+            {
+              eq: "$i_c = (1 + i_{\\text{eq}})^{p/c} - 1$",
+              scenario: "Convert a 1.9427% quarterly rate back to an annual compounding rate.",
+              given: "$i_{\\text{eq}} = 0.019427$, $p = 4$, $c = 1$",
+              solution: "$i_c = (1.019427)^4 - 1 \\approx 0.08$",
+              answer: "$i_c \\approx 8\\%\\text{ per year}$"
+            }
+          ],
+          steps: [
+            "Identify $p$ (payments/yr) and $c$ (compoundings/yr).",
+            "Solve for $i_{\\text{eq}}$ first so the annuity matches a simple annuity."
+          ]
+        },
+        {
+          id: "gm-05", code: "GM · 05",
+          title: "Deferred Annuity",
+          summary: "An annuity whose first payment begins after a grace or deferral period.",
+          preview: "$P = R\\left[\\frac{1 - (1 + i)^{-n}}{i}\\right](1 + i)^{-d}$",
+          legend: [
+            "$P$ = Present value today ($t = 0$)",
+            "$R$ = Payment per period",
+            "$i$ = Rate per period",
+            "$n$ = Number of payments",
+            "$d$ = Deferral / grace periods before first payment"
+          ],
+          allFormulas: [
+            "$P = R\\left[\\dfrac{1 - (1 + i)^{-n}}{i}\\right](1 + i)^{-d}$",
+            "$R = \\dfrac{P(1 + i)^d \\cdot i}{1 - (1 + i)^{-n}}$",
+            "$d = -\\dfrac{\\ln\\left(\\frac{Pi}{R[1 - (1 + i)^{-n}]}\\right)}{\\ln(1 + i)}$"
+          ],
+          formulas: [
+            {
+              eq: "$P = R\\left[\\frac{1 - (1 + i)^{-n}}{i}\\right](1 + i)^{-d}$",
+              scenario: "A scholarship pays ₱5,000 for 12 periods after a 3-period grace period.",
+              given: "$R = \\text{₱}5{,}000$, $i = 0.02$, $n = 12$, $d = 3$",
+              solution: "$P = 5{,}000(10.57534)(1.02)^{-3} \\approx 49{,}832.16$",
+              answer: "$P \\approx \\text{₱}49{,}832.16$"
+            },
+            {
+              eq: "$R = \\frac{P(1 + i)^d \\cdot i}{1 - (1 + i)^{-n}}$",
+              scenario: "A ₱49,832.16 fund pays out for 12 periods after a 3-period delay.",
+              given: "$P = \\text{₱}49{,}832.16$, $i = 0.02$, $n = 12$, $d = 3$",
+              solution: "$R = \\frac{49{,}832.16(1.02)^3(0.02)}{1 - (1.02)^{-12}} \\approx 5{,}000$",
+              answer: "$R \\approx \\text{₱}5{,}000/\\text{period}$"
+            },
+            {
+              eq: "$d = -\\frac{\\ln\\left(\\frac{Pi}{R[1 - (1 + i)^{-n}]}\\right)}{\\ln(1 + i)}$",
+              scenario: "Find the deferral period for the ₱49,832.16 scholarship fund.",
+              given: "$P = \\text{₱}49{,}832.16$, $R = \\text{₱}5{,}000$, $i = 0.02$, $n = 12$",
+              solution: "$d = -\\frac{\\ln((1.02)^{-3})}{\\ln(1.02)} = 3$",
+              answer: "$d = 3\\text{ periods}$"
+            }
+          ],
+          steps: [
+            "Compute the annuity present value at the start of the payout window.",
+            "Discount that value backward by $d$ periods."
+          ]
+        },
+        {
+          id: "gm-06", code: "GM · 06",
+          title: "Fair Market Value of a Cash Flow Stream Including an Annuity",
+          summary: "Comparing mixed cash flows by valuing every payment at one focal date.",
+          preview: "$\\text{FMV} = \\sum \\frac{CF_k}{(1 + i)^{t_k}} + P_{\\text{annuity}}$",
+          legend: [
+            "$\\text{FMV}$ = Fair market value at focal date",
+            "$CF_k$ = Cash flow at time $t_k$",
+            "$t_k$ = Time of cash flow $k$",
+            "$i$ = Discount rate per period"
+          ],
+          allFormulas: [
+            "$\\text{FMV} = \\sum \\dfrac{CF_k}{(1 + i)^{t_k}} + P_{\\text{annuity}}$",
+            "$CF_k = \\left(\\text{FMV} - \\sum_{j \\neq k} \\dfrac{CF_j}{(1 + i)^{t_j}} - P_{\\text{annuity}}\\right)(1 + i)^{t_k}$"
+          ],
+          formulas: [
+            {
+              eq: "$\\text{FMV} = \\sum \\frac{CF_k}{(1 + i)^{t_k}} + P_{\\text{annuity}}$",
+              scenario: "Offer A pays ₱10,000 today plus ₱5,000 in 1 year at 5% discount rate.",
+              given: "$CF_0 = \\text{₱}10{,}000$, $CF_1 = \\text{₱}5{,}000$, $i = 0.05$",
+              solution: "$\\text{FMV} = 10{,}000 + \\frac{5{,}000}{1.05} = 14{,}761.90$",
+              answer: "$\\text{FMV} \\approx \\text{₱}14{,}761.90$"
+            },
+            {
+              eq: "$CF_k = \\left(\\text{FMV} - \\sum_{j \\neq k} \\frac{CF_j}{(1 + i)^{t_j}}\\right)(1 + i)^{t_k}$",
+              scenario: "Find next year's payment needed to match ₱14,761.90 after ₱10,000 upfront.",
+              given: "$\\text{FMV} = \\text{₱}14{,}761.90$, $CF_0 = \\text{₱}10{,}000$, $i = 0.05$, $t_1 = 1$",
+              solution: "$CF_1 = (14{,}761.90 - 10{,}000)(1.05) = 5{,}000$",
+              answer: "$CF_1 = \\text{₱}5{,}000$"
+            }
+          ],
+          steps: [
+            "Pick one focal date (usually today).",
+            "Bring every cash flow to that date before adding or subtracting."
+          ]
+        },
+        {
+          id: "gm-07", code: "GM · 07",
+          title: "Business and Consumer Loans",
+          summary: "Purpose, requirements, repayment structures, and interest rate differences.",
+          preview: "$I_{\\text{total}} = F - P$",
+          legend: [
+            "$P$ = Loan principal borrowed",
+            "$F$ = Total amount repaid ($nR$)",
+            "$n$ = Number of installments",
+            "$R$ = Installment amount",
+            "$I_{\\text{total}}$ = Total interest paid"
+          ],
+          allFormulas: [
+            "$I_{\\text{total}} = F - P$",
+            "$F = nR$",
+            "$P = F - I_{\\text{total}}$"
+          ],
+          formulas: [
+            {
+              eq: "$I_{\\text{total}} = F - P$",
+              scenario: "A store borrows ₱100,000 and repays ₱112,000 in total.",
+              given: "$P = \\text{₱}100{,}000$, $F = \\text{₱}112{,}000$",
+              solution: "$I_{\\text{total}} = 112{,}000 - 100{,}000 = 12{,}000$",
+              answer: "$I_{\\text{total}} = \\text{₱}12{,}000$"
+            },
+            {
+              eq: "$F = nR$",
+              scenario: "A consumer loan has 24 monthly payments of ₱4,667.",
+              given: "$n = 24$, $R = \\text{₱}4{,}667$",
+              solution: "$F = 24 \\times 4{,}667 = 112{,}008$",
+              answer: "$F = \\text{₱}112{,}008$"
+            }
+          ],
+          steps: [
+            "Separate business loans (income-generating assets) from consumer loans (personal use).",
+            "Compare total repayment $nR$ alongside requirements and interest rates."
+          ]
+        },
+        {
+          id: "gm-08", code: "GM · 08",
+          title: "Loan Amortization and Mortgages",
+          summary: "Paying off principal and interest with fixed installments over time.",
+          preview: "$A = P\\left[\\frac{i(1 + i)^n}{(1 + i)^n - 1}\\right]$",
+          legend: [
+            "$A$ = Fixed periodic amortization payment",
+            "$P$ = Initial loan principal",
+            "$i$ = Interest rate per period",
+            "$n$ = Total number of payments",
+            "$B_k$ = Remaining balance after $k$ payments",
+            "$I_k, PR_k$ = Interest and principal portions"
+          ],
+          allFormulas: [
+            "$A = P\\left[\\dfrac{i(1 + i)^n}{(1 + i)^n - 1}\\right]$",
+            "$P = A\\left[\\dfrac{1 - (1 + i)^{-n}}{i}\\right]$",
+            "$B_k = A\\left[\\dfrac{1 - (1 + i)^{-(n - k)}}{i}\\right]$",
+            "$I_k = B_{k-1} i, \\quad PR_k = A - I_k$"
+          ],
+          formulas: [
+            {
+              eq: "$A = P\\left[\\frac{i(1 + i)^n}{(1 + i)^n - 1}\\right]$",
+              scenario: "A ₱100,000 home-repair loan at 1%/month for 12 months.",
+              given: "$P = \\text{₱}100{,}000$, $i = 0.01$, $n = 12$",
+              solution: "$A = 100{,}000\\left[\\frac{0.01(1.01)^{12}}{(1.01)^{12} - 1}\\right] \\approx 8{,}884.88$",
+              answer: "$A \\approx \\text{₱}8{,}884.88/\\text{month}$"
+            },
+            {
+              eq: "$P = A\\left[\\frac{1 - (1 + i)^{-n}}{i}\\right]$",
+              scenario: "Loan principal supported by ₱8,884.88/month for 12 months at 1%/month.",
+              given: "$A = \\text{₱}8{,}884.88$, $i = 0.01$, $n = 12$",
+              solution: "$P = 8{,}884.88\\left[\\frac{1 - (1.01)^{-12}}{0.01}\\right] \\approx 100{,}000$",
+              answer: "$P \\approx \\text{₱}100{,}000$"
+            },
+            {
+              eq: "$B_k = A\\left[\\frac{1 - (1 + i)^{-(n - k)}}{i}\\right]$",
+              scenario: "Remaining balance after 6 monthly payments on the loan.",
+              given: "$A = \\text{₱}8{,}884.88$, $i = 0.01$, $n = 12$, $k = 6$",
+              solution: "$B_6 = 8{,}884.88\\left[\\frac{1 - (1.01)^{-6}}{0.01}\\right] \\approx 51{,}550.25$",
+              answer: "$B_6 \\approx \\text{₱}51{,}550.25$"
+            },
+            {
+              eq: "$I_k = B_{k-1} i, \\quad PR_k = A - I_k$",
+              scenario: "First payment split on the ₱100,000 balance at 1%/month.",
+              given: "$B_0 = \\text{₱}100{,}000$, $i = 0.01$, $A = \\text{₱}8{,}884.88$",
+              solution: "$I_1 = 100{,}000(0.01) = 1{,}000$; $PR_1 = 8{,}884.88 - 1{,}000$",
+              answer: "$I_1 = \\text{₱}1{,}000$, $PR_1 = \\text{₱}7{,}884.88$"
+            }
+          ],
+          steps: [
+            "Compute $A$ first.",
+            "In each row, multiply the previous balance by $i$ to get $I_k$, then subtract from $A$ for $PR_k$."
+          ]
+        },
+        {
+          id: "gm-09", code: "GM · 09",
+          title: "Statistical Hypothesis Testing",
+          summary: "Decision rules for testing claims about population parameters.",
+          preview: "$\\alpha = 1 - CL, \\quad \\beta = 1 - \\text{Power}$",
+          legend: [
+            "$H_0$ = Null hypothesis",
+            "$H_a$ = Alternative hypothesis",
+            "$\\alpha$ = Significance / Type I error rate",
+            "$CL$ = Confidence level",
+            "$\\beta$ = Type II error rate"
+          ],
+          allFormulas: [
+            "$\\alpha = 1 - CL, \\quad CL = 1 - \\alpha$",
+            "$\\beta = 1 - \\text{Power}, \\quad \\text{Power} = 1 - \\beta$"
+          ],
+          formulas: [
+            {
+              eq: "$\\alpha = 1 - CL$",
+              scenario: "A lab uses a 95% confidence standard.",
+              given: "$CL = 0.95$",
+              solution: "$\\alpha = 1 - 0.95 = 0.05$",
+              answer: "$\\alpha = 0.05$ ($5\\%$ Type I error)"
+            },
+            {
+              eq: "$\\beta = 1 - \\text{Power}$",
+              scenario: "A quality test has 80% statistical power.",
+              given: "$\\text{Power} = 0.80$",
+              solution: "$\\beta = 1 - 0.80 = 0.20$",
+              answer: "$\\beta = 0.20$ ($20\\%$ Type II error)"
+            }
+          ],
+          steps: [
+            "Write $H_0$ (with $=, \\le, \\ge$) and $H_a$ (with $\\neq, <, >$).",
+            "Reject $H_0$ if $p \\le \\alpha$."
+          ]
+        },
+        {
+          id: "gm-10", code: "GM · 10",
+          title: "Tests of Difference (z-test & t-tests)",
+          summary: "Parametric and non-parametric comparisons across one, two, or paired groups.",
+          preview: "$z = \\frac{\\bar{x} - \\mu_0}{\\sigma / \\sqrt{n}}$",
+          legend: [
+            "$\\bar{x}$ = Sample mean",
+            "$\\mu_0$ = Hypothesized mean",
+            "$\\sigma, s$ = Population and sample SD",
+            "$n$ = Sample size, $df = n - 1$",
+            "$\\bar{d}, s_d$ = Paired difference mean & SD",
+            "$E$ = Margin of error"
+          ],
+          allFormulas: [
+            "$z = \\dfrac{\\bar{x} - \\mu_0}{\\sigma / \\sqrt{n}}$",
+            "$t = \\dfrac{\\bar{x} - \\mu_0}{s / \\sqrt{n}}, \\quad df = n - 1$",
+            "$t = \\dfrac{\\bar{d}}{s_d / \\sqrt{n}}$",
+            "$\\bar{x} = \\mu_0 + z\\dfrac{\\sigma}{\\sqrt{n}}$",
+            "$n = \\left(\\dfrac{z\\sigma}{E}\\right)^2$"
+          ],
+          formulas: [
+            {
+              eq: "$z = \\frac{\\bar{x} - \\mu_0}{\\sigma / \\sqrt{n}}$",
+              scenario: "36 students average 78 vs. historical 75 with $\\sigma = 6$.",
+              given: "$\\bar{x} = 78$, $\\mu_0 = 75$, $\\sigma = 6$, $n = 36$",
+              solution: "$z = \\frac{78 - 75}{6 / \\sqrt{36}} = \\frac{3}{1} = 3.0$",
+              answer: "$z = 3.0$"
+            },
+            {
+              eq: "$t = \\frac{\\bar{x} - \\mu_0}{s / \\sqrt{n}}, \\quad df = n - 1$",
+              scenario: "16 batteries average 78 hrs vs. 75 hrs with $s = 6$.",
+              given: "$\\bar{x} = 78$, $\\mu_0 = 75$, $s = 6$, $n = 16$",
+              solution: "$t = \\frac{78 - 75}{6 / \\sqrt{16}} = \\frac{3}{1.5} = 2.0$",
+              answer: "$t = 2.0$ ($df = 15$)"
+            },
+            {
+              eq: "$t = \\frac{\\bar{d}}{s_d / \\sqrt{n}}$",
+              scenario: "16 runners improve by an average 4 min with $s_d = 8$.",
+              given: "$\\bar{d} = 4$, $s_d = 8$, $n = 16$",
+              solution: "$t = \\frac{4}{8 / \\sqrt{16}} = \\frac{4}{2} = 2.0$",
+              answer: "$t = 2.0$"
+            },
+            {
+              eq: "$n = \\left(\\frac{z\\sigma}{E}\\right)^2$",
+              scenario: "Survey sample needed for $z = 1.96$, $\\sigma = 10$, margin $E = 2$.",
+              given: "$z = 1.96$, $\\sigma = 10$, $E = 2$",
+              solution: "$n = \\left(\\frac{19.6}{2}\\right)^2 = 9.8^2 = 96.04$",
+              answer: "$n = 97$ respondents"
+            }
+          ],
+          steps: [
+            "Use $z$ when $\\sigma$ is known; use $t$ when only $s$ is known.",
+            "Use paired $t$ for before-and-after scores on the same subjects."
+          ]
+        },
+        {
+          id: "gm-11", code: "GM · 11",
+          title: "Tests of Relationships and Correlation (Pearson's r)",
+          summary: "Measuring linear direction and strength between two quantitative variables.",
+          preview: "$r = \\frac{n\\sum xy - (\\sum x)(\\sum y)}{\\sqrt{[n\\sum x^2 - (\\sum x)^2][n\\sum y^2 - (\\sum y)^2]}}$",
+          legend: [
+            "$r$ = Pearson correlation ($-1 \\le r \\le 1$)",
+            "$x, y$ = Paired variables",
+            "$n$ = Number of pairs",
+            "$R^2$ = Coefficient of determination",
+            "$t$ = Significance test statistic"
+          ],
+          allFormulas: [
+            "$r = \\dfrac{n\\sum xy - (\\sum x)(\\sum y)}{\\sqrt{[n\\sum x^2 - (\\sum x)^2][n\\sum y^2 - (\\sum y)^2]}}$",
+            "$R^2 = r^2, \\quad r = \\pm\\sqrt{R^2}$",
+            "$t = r\\sqrt{\\dfrac{n - 2}{1 - r^2}}$"
+          ],
+          formulas: [
+            {
+              eq: "$r = \\frac{n\\sum xy - (\\sum x)(\\sum y)}{\\sqrt{[n\\sum x^2 - (\\sum x)^2][n\\sum y^2 - (\\sum y)^2]}}$",
+              scenario: "Checking study hours vs. quiz scores across a class.",
+              given: "Strong upward linear trend across paired scores",
+              solution: "Numerator and denominator share the same positive sign",
+              answer: "$r \\approx +0.85$ (strong positive)"
+            },
+            {
+              eq: "$R^2 = r^2 \\implies r = \\pm\\sqrt{R^2}$",
+              scenario: "A regression model explains 72.25% of score variance.",
+              given: "$R^2 = 0.7225$ (positive slope)",
+              solution: "$r = +\\sqrt{0.7225} = 0.85$",
+              answer: "$r = 0.85$"
+            },
+            {
+              eq: "$t = r\\sqrt{\\frac{n - 2}{1 - r^2}}$",
+              scenario: "Testing whether $r = 0.80$ from 10 pairs is significant.",
+              given: "$r = 0.80$, $n = 10$",
+              solution: "$t = 0.80\\sqrt{\\frac{8}{1 - 0.64}} \\approx 3.77$",
+              answer: "$t \\approx 3.77$"
+            }
+          ],
+          steps: [
+            "Compute all five sums ($\\sum x, \\sum y, \\sum xy, \\sum x^2, \\sum y^2$) carefully.",
+            "Test significance with $t$ before claiming a real correlation."
+          ]
+        },
+        {
+          id: "gm-12", code: "GM · 12",
+          title: "Simple Linear Regression",
+          summary: "Fitting the least-squares line to model and predict y from x.",
+          preview: "$\\hat{y} = b_0 + b_1 x$",
+          legend: [
+            "$\\hat{y}$ = Predicted $y$",
+            "$b_0$ = $y$-intercept",
+            "$b_1$ = Slope",
+            "$\\bar{x}, \\bar{y}$ = Means",
+            "$e = y - \\hat{y}$ = Residual"
+          ],
+          allFormulas: [
+            "$\\hat{y} = b_0 + b_1 x$",
+            "$b_1 = \\dfrac{n\\sum xy - (\\sum x)(\\sum y)}{n\\sum x^2 - (\\sum x)^2}$",
+            "$b_0 = \\bar{y} - b_1\\bar{x}$",
+            "$x = \\dfrac{\\hat{y} - b_0}{b_1}, \\quad e = y - \\hat{y}$"
+          ],
+          formulas: [
+            {
+              eq: "$\\hat{y} = b_0 + b_1 x$",
+              scenario: "Predict delivery time at 4 km.",
+              given: "$b_0 = 10$, $b_1 = 2.5$, $x = 4$",
+              solution: "$\\hat{y} = 10 + 2.5(4) = 10 + 10 = 20$",
+              answer: "$\\hat{y} = 20\\text{ minutes}$"
+            },
+            {
+              eq: "$b_1 = \\frac{n\\sum xy - (\\sum x)(\\sum y)}{n\\sum x^2 - (\\sum x)^2}$",
+              scenario: "Extra minutes added per kilometer of delivery.",
+              given: "Slope from least-squares fit",
+              solution: "Change in $\\hat{y}$ divided by change in $x$",
+              answer: "$b_1 = 2.5\\text{ min/km}$"
+            },
+            {
+              eq: "$b_0 = \\bar{y} - b_1\\bar{x}$",
+              scenario: "Base dispatch time from mean distance and mean time.",
+              given: "$\\bar{y} = 20$, $\\bar{x} = 4$, $b_1 = 2.5$",
+              solution: "$b_0 = 20 - 2.5(4) = 10$",
+              answer: "$b_0 = 10\\text{ minutes}$"
+            },
+            {
+              eq: "$x = \\frac{\\hat{y} - b_0}{b_1}, \\quad e = y - \\hat{y}$",
+              scenario: "Actual delivery took 22 min vs. predicted 20 min.",
+              given: "$y = 22$, $\\hat{y} = 20$, $b_0 = 10$, $b_1 = 2.5$",
+              solution: "$e = 22 - 20 = 2$; $x = \\frac{20 - 10}{2.5} = 4$",
+              answer: "$e = +2\\text{ min}$, $x = 4\\text{ km}$"
+            }
+          ],
+          steps: [
+            "Check scatter plot linearity first.",
+            "Solve $b_1$, then $b_0$, then plug in $x$."
+          ]
+        },
+        {
+          id: "gm-13", code: "GM · 13",
+          title: "Logical Propositions",
+          summary: "Declarative statements with definite True (T) or False (F) truth values.",
+          preview: "$\\text{Rows} = 2^k$",
+          legend: [
+            "$k$ = Distinct variables",
+            "$\\text{Rows}$ = Truth-table rows",
+            "$T, F$ = True and False"
+          ],
+          allFormulas: [
+            "$\\text{Rows} = 2^k$",
+            "$k = \\log_2(\\text{Rows})$"
+          ],
+          formulas: [
+            {
+              eq: "$\\text{Rows} = 2^k$",
+              scenario: "A smart-home rule checks 3 sensors.",
+              given: "$k = 3$",
+              solution: "$\\text{Rows} = 2^3 = 8$",
+              answer: "$8\\text{ truth-table rows}$"
+            },
+            {
+              eq: "$k = \\log_2(\\text{Rows})$",
+              scenario: "A truth table has 16 rows.",
+              given: "$\\text{Rows} = 16$",
+              solution: "$k = \\log_2(16) = 4$",
+              answer: "$k = 4\\text{ variables}$"
+            }
+          ],
+          steps: [
+            "Count distinct truth variables $k$.",
+            "Generate all $2^k$ rows systematically."
+          ]
+        },
+        {
+          id: "gm-14", code: "GM · 14",
+          title: "Basic Logical Operations and Forms of Conditional Propositions",
+          summary: "Connectives and converse, inverse, and contrapositive transformations.",
+          preview: "$p \\to q \\equiv \\neg p \\lor q$",
+          legend: [
+            "$\\neg p$ = Not $p$",
+            "$p \\land q$ = AND",
+            "$p \\lor q$ = OR",
+            "$p \\to q$ = Conditional"
+          ],
+          allFormulas: [
+            "$p \\to q \\equiv \\neg p \\lor q$",
+            "\\text{Converse: } q \\to p",
+            "\\text{Inverse: } \\neg p \\to \\neg q",
+            "\\text{Contrapositive: } \\neg q \\to \\neg p \\equiv p \\to q"
+          ],
+          formulas: [
+            {
+              eq: "$p \\to q \\equiv \\neg p \\lor q$",
+              scenario: "'If you pay on time, no late fee.'",
+              given: "$p$ = pay on time, $q$ = no late fee",
+              solution: "Replace $p \\to q$ with $\\neg p \\lor q$",
+              answer: "'No late fee OR did not pay on time'"
+            },
+            {
+              eq: "\\text{Converse: } q \\to p",
+              scenario: "Flip 'If it rains, road is wet.'",
+              given: "$p$ = rains, $q$ = road is wet",
+              solution: "Swap $p$ and $q$",
+              answer: "'If road is wet, it rained' (not equivalent)"
+            },
+            {
+              eq: "\\text{Inverse: } \\neg p \\to \\neg q",
+              scenario: "Negate both sides of 'If it rains, road is wet.'",
+              given: "$p$ = rains, $q$ = road is wet",
+              solution: "Negate both hypotheses",
+              answer: "'If no rain, road is not wet'"
+            },
+            {
+              eq: "\\text{Contrapositive: } \\neg q \\to \\neg p \\equiv p \\to q",
+              scenario: "Rewrite 'If alarm triggers, door opened.'",
+              given: "$p$ = alarm triggers, $q$ = door opened",
+              solution: "Swap and negate both sides",
+              answer: "'If door did not open, alarm did not trigger'"
+            }
+          ],
+          steps: [
+            "Memorize the single false case of $p \\to q$: $p = T$ and $q = F$.",
+            "Use contrapositives when you need a logically equivalent rewrite."
+          ]
+        },
+        {
+          id: "gm-15", code: "GM · 15",
+          title: "Tautologies and Contradictions",
+          summary: "Classifying compound statements by whether they are always T, always F, or mixed.",
+          preview: "$p \\lor \\neg p \\equiv \\top$",
+          legend: [
+            "$\\top$ = Tautology (always True)",
+            "$\\bot$ = Contradiction (always False)",
+            "Contingency = Mixed T and F"
+          ],
+          allFormulas: [
+            "$p \\lor \\neg p \\equiv \\top \\text{ (Tautology)}$",
+            "$p \\land \\neg p \\equiv \\bot \\text{ (Contradiction)}$",
+            "$(p \\land \\neg p) \\to q \\equiv \\top$"
+          ],
+          formulas: [
+            {
+              eq: "$p \\lor \\neg p \\equiv \\top$",
+              scenario: "'Either the voucher applies or it does not.'",
+              given: "$p \\in \\{T, F\\}$",
+              solution: "$T \\lor F = T$ and $F \\lor T = T$",
+              answer: "Tautology (always $T$)"
+            },
+            {
+              eq: "$p \\land \\neg p \\equiv \\bot$",
+              scenario: "'This seat is both sold out and available.'",
+              given: "$p \\in \\{T, F\\}$",
+              solution: "$T \\land F = F$ and $F \\land T = F$",
+              answer: "Contradiction (always $F$)"
+            }
+          ],
+          steps: [
+            "Evaluate the final truth-table column across every row.",
+            "Label all-$T$ as tautology, all-$F$ as contradiction, mixed as contingency."
+          ]
+        },
+        {
+          id: "gm-16", code: "GM · 16",
+          title: "Syllogisms and Fallacies",
+          summary: "Distinguishing valid deductive inference rules from invalid argument forms.",
+          preview: "$(p \\to q),\\; p \\;\\therefore\\; q$",
+          legend: [
+            "$\\therefore$ = Therefore",
+            "Valid = Premises $T \\implies$ Conclusion $T$",
+            "Fallacy = Invalid form"
+          ],
+          allFormulas: [
+            "\\text{Modus Ponens: } (p \\to q),\\; p \\;\\therefore\\; q",
+            "\\text{Modus Tollens: } (p \\to q),\\; \\neg q \\;\\therefore\\; \\neg p",
+            "\\text{Hypothetical Syllogism: } (p \\to q), (q \\to r) \\;\\therefore\\; (p \\to r)",
+            "\\text{Disjunctive Syllogism: } (p \\lor q), \\neg p \\;\\therefore\\; q"
+          ],
+          formulas: [
+            {
+              eq: "$(p \\to q),\\; p \\;\\therefore\\; q$",
+              scenario: "If battery is 0%, phone shuts off; battery is 0%.",
+              given: "$p \\to q$ and $p$ are true",
+              solution: "Direct detachment rule (Modus Ponens)",
+              answer: "Valid: Phone shuts off"
+            },
+            {
+              eq: "$(p \\to q),\\; \\neg q \\;\\therefore\\; \\neg p$",
+              scenario: "If shop is open, lights are on; lights are off.",
+              given: "$p \\to q$ and $\\neg q$ are true",
+              solution: "Reverse denial rule (Modus Tollens)",
+              answer: "Valid: Shop is not open"
+            },
+            {
+              eq: "$(p \\to q), (q \\to r) \\;\\therefore\\; (p \\to r)$",
+              scenario: "Studying raises grades; higher grades unlock scholarships.",
+              given: "Chained conditionals",
+              solution: "Transitive chain rule (Hypothetical Syllogism)",
+              answer: "Valid: Studying unlocks scholarships"
+            }
+          ],
+          steps: [
+            "Translate premises and conclusion into symbolic form.",
+            "Check for any counterexample row where premises are $T$ and conclusion is $F$."
+          ]
+        }
+      ];
+
+      let filter = "all";
+      let currentIndex = 0;
+
+      const topicsGrid = document.getElementById("topicsGrid");
+      const hubView = document.getElementById("hubView");
+      const readerView = document.getElementById("readerView");
+
+      function typeset(el) {
+        if (window.MathJax && typeof window.MathJax.typesetPromise === "function") {
+          window.MathJax.typesetPromise([el]).catch(() => {});
+        }
+      }
+
+      function getFilteredTopics() {
+        return TOPICS.filter(() => filter === "all" || filter === "genmath");
+      }
+
+      function renderHub() {
+        topicsGrid.innerHTML = "";
+
+        if (filter === "physics") {
+          topicsGrid.innerHTML = `
+            <div class="empty-state">
+              <strong>Physics</strong> is in the hub with no topics yet — all 16 topics are currently under <strong>GenMath</strong>.
+            </div>
+          `;
+          return;
+        }
+
+        const list = getFilteredTopics();
+        if (!list.length) {
+          topicsGrid.innerHTML = `<div class="empty-state">No matching GenMath topics found.</div>`;
+          return;
+        }
+
+        list.forEach((topic) => {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "topic-card";
+          card.innerHTML = `
+            <div class="topic-meta">${topic.code} · GENMATH</div>
+            <h3>${topic.title}</h3>
+            <p>${topic.summary}</p>
+            <div class="topic-formula-preview">${topic.preview}</div>
+          `;
+          card.addEventListener("click", () => openReader(TOPICS.indexOf(topic)));
+          topicsGrid.appendChild(card);
+        });
+
+        typeset(topicsGrid);
+      }
+
+      function openReader(index) {
+        currentIndex = (index + TOPICS.length) % TOPICS.length;
+        const topic = TOPICS[currentIndex];
+
+        document.getElementById("readerMeta").textContent = `GENMATH · ${topic.code}`;
+        document.getElementById("readerTitle").textContent = topic.title;
+        document.getElementById("readerLead").textContent = topic.summary;
+        document.getElementById("lessonCounter").textContent = `(${currentIndex + 1}/${TOPICS.length})`;
+
+        const legendEl = document.getElementById("readerLegend");
+        legendEl.innerHTML = topic.legend.map((item) => `<div class="legend-item">${item}</div>`).join("");
+
+        const allFormulasEl = document.getElementById("readerAllFormulas");
+        allFormulasEl.innerHTML = (topic.allFormulas || [])
+          .map((eq) => `<li class="all-formulas-item">${eq}</li>`)
+          .join("");
+
+        const fList = document.getElementById("readerFormulas");
+        fList.innerHTML = topic.formulas
+          .map((f) => `
+            <li class="formula-card">
+              <div class="formula-box">${f.eq}</div>
+              <div class="meta-row"><span class="meta-label">Scenario</span>${f.scenario}</div>
+              <div class="meta-row"><span class="meta-label">Given</span>${f.given}</div>
+              <div class="solution-box"><span class="meta-label">Solution</span>${f.solution}</div>
+              <div class="answer-box"><span class="meta-label">Final Answer</span>${f.answer}</div>
+            </li>
+          `)
+          .join("");
+
+        const sList = document.getElementById("readerSteps");
+        sList.innerHTML = topic.steps.map((s) => `<li>${s}</li>`).join("");
+
+        hubView.style.display = "none";
+        readerView.classList.add("open");
+        typeset(readerView);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function showHub() {
+        readerView.classList.remove("open");
+        hubView.style.display = "block";
+        renderHub();
+      }
+
+      function setFilter(next) {
+        filter = next;
+        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.toggle("active", b.dataset.filter === filter));
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.nav === filter));
+        document.getElementById("hubHeading").textContent =
+          filter === "physics" ? "Physics Topics" : "GenMath Topics";
+        showHub();
+      }
+
+      document.querySelectorAll(".filter-btn").forEach((b) => b.addEventListener("click", () => setFilter(b.dataset.filter)));
+      document.querySelectorAll(".nav-btn").forEach((b) => b.addEventListener("click", () => setFilter(b.dataset.nav)));
+      document.getElementById("homeBrand").addEventListener("click", () => setFilter("all"));
+      document.getElementById("backToTopics").addEventListener("click", showHub);
+      document.getElementById("prevTopic").addEventListener("click", () => openReader(currentIndex - 1));
+      document.getElementById("nextTopic").addEventListener("click", () => openReader(currentIndex + 1));
+
+      renderHub();
+    })();
   </script>
 </body>
 </html>
