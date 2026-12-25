@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QANT Math — Interactive GenMath &amp; Physics</title>
+  <title>QANT Math — Interactive GenMath, Physics &amp; Python</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -21,8 +21,10 @@
       --accent-purple-light: #ede9fe;
       --accent-teal: #0d9488;
       --accent-teal-light: #ccfbf1;
+      --accent-amber-card: #d97706;
+      --accent-amber-light: #fef3c7;
       --accent-blue: #2563eb;
-      --accent-amber: #f59e0b;
+      --accent-danger: #dc2626;
       --shadow-sm: 0 2px 8px rgba(22, 24, 34, 0.05);
       --shadow-md: 0 12px 28px rgba(22, 24, 34, 0.08);
       --shadow-lg: 0 20px 44px rgba(22, 24, 34, 0.12);
@@ -42,20 +44,16 @@
       --accent-purple-light: rgba(139, 92, 246, 0.16);
       --accent-teal: #14b8a6;
       --accent-teal-light: rgba(20, 184, 166, 0.16);
+      --accent-amber-card: #f59e0b;
+      --accent-amber-light: rgba(245, 158, 11, 0.16);
+      --accent-danger: #ef4444;
       --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
       --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.45);
       --shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.6);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
 
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -69,464 +67,106 @@
       flex-direction: column;
     }
 
-    h1, h2, h3, .brand {
-      font-family: 'Outfit', sans-serif;
-      letter-spacing: -0.02em;
-    }
+    h1, h2, h3, .brand { font-family: 'Outfit', sans-serif; letter-spacing: -0.02em; }
+    .mc-bold { font-weight: 800; font-size: 1.22em; line-height: 1.25; }
 
-    /* Floating Pill Header */
-    .floating-header-wrap {
-      position: sticky;
-      top: 12px;
-      z-index: 120;
-      padding: 0 14px;
-      pointer-events: none;
-    }
-
+    .floating-header-wrap { position: sticky; top: 12px; z-index: 120; padding: 0 14px; pointer-events: none; }
     .floating-header {
-      max-width: 780px;
-      margin: 0 auto;
-      height: 58px;
-      padding: 0 10px 0 14px;
-      border-radius: 999px;
-      background: var(--pill-bg);
-      border: 1px solid var(--pill-border);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      box-shadow: var(--shadow-md);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      pointer-events: auto;
+      max-width: 780px; margin: 0 auto; height: 58px; padding: 0 10px 0 14px;
+      border-radius: 999px; background: var(--pill-bg); border: 1px solid var(--pill-border);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: var(--shadow-md);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; pointer-events: auto;
     }
+    .brand { display: flex; align-items: center; gap: 9px; font-size: 1.12rem; font-weight: 800; color: var(--text); cursor: pointer; white-space: nowrap; }
+    .brand-icon { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, #6d28d9, #0d9488); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .pill-btn { height: 38px; padding: 0 15px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.86rem; font-weight: 600; cursor: pointer; transition: transform 0.18s ease, background 0.18s ease; white-space: nowrap; }
+    .pill-btn:hover { background: var(--surface-alt); transform: translateY(-1px); }
+    .icon-btn { width: 38px; height: 38px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.18s ease, background 0.18s ease; flex-shrink: 0; }
+    .icon-btn:hover { background: var(--surface-alt); transform: translateY(-1px); }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      font-size: 1.12rem;
-      font-weight: 800;
-      color: var(--text);
-      cursor: pointer;
-      white-space: nowrap;
-    }
+    .menu-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.52); backdrop-filter: blur(4px); z-index: 200; display: none; justify-content: flex-end; }
+    .menu-backdrop.open { display: flex; }
+    .menu-drawer { width: min(360px, 90vw); height: 100%; background: var(--bg); border-left: 1px solid var(--border); padding: 24px 22px 36px; overflow-y: auto; animation: slideIn 0.22s ease; }
+    @keyframes slideIn { from { transform: translateX(24px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    .menu-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+    .menu-group { margin-bottom: 24px; }
+    .menu-group-title { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 10px; }
+    .menu-link { width: 100%; text-align: left; background: transparent; border: none; color: var(--text); font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 600; padding: 8px 0; cursor: pointer; display: block; }
+    .menu-link:hover { color: var(--accent-purple); }
+    .menu-static { color: var(--text); font-family: 'Outfit', sans-serif; font-size: 1.15rem; font-weight: 600; padding: 6px 0; line-height: 1.35; }
 
-    .brand-icon {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, #6d28d9, #0d9488);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
+    .view { display: none; flex: 1; animation: fadeIn 0.3s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .hero { position: relative; padding: 84px 20px 56px; text-align: center; overflow: hidden; }
+    #geo-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    .hero-content { position: relative; z-index: 1; max-width: 700px; margin: 0 auto; }
+    .badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); font-size: 0.82rem; font-weight: 600; color: var(--accent-purple); box-shadow: var(--shadow-sm); margin-bottom: 20px; }
+    .badge-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-teal); }
+    .hero h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); font-weight: 800; line-height: 1.08; margin-bottom: 16px; }
+    .gradient-text { background: linear-gradient(135deg, #6d28d9 0%, #2563eb 50%, #0d9488 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero p { font-size: clamp(1rem, 2.4vw, 1.15rem); color: var(--text-muted); max-width: 540px; margin: 0 auto; }
 
-    .pill-btn {
-      height: 38px;
-      padding: 0 15px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 0.86rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.18s ease, background 0.18s ease;
-      white-space: nowrap;
-    }
+    .subjects-section { max-width: 1080px; margin: 0 auto; padding: 12px 20px 76px; }
+    .subjects-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    @media (max-width: 900px) { .subjects-grid { grid-template-columns: 1fr; gap: 20px; } .hero { padding: 62px 20px 42px; } .pill-btn.secondary-hide { display: none; } }
 
-    .pill-btn:hover {
-      background: var(--surface-alt);
-      transform: translateY(-1px);
-    }
-
-    .icon-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: transform 0.18s ease, background 0.18s ease;
-      flex-shrink: 0;
-    }
-
-    .icon-btn:hover {
-      background: var(--surface-alt);
-      transform: translateY(-1px);
-    }
-
-    /* Slide Menu / Directory Drawer */
-    .menu-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.52);
-      backdrop-filter: blur(4px);
-      z-index: 200;
-      display: none;
-      justify-content: flex-end;
-    }
-
-    .menu-backdrop.open {
-      display: flex;
-    }
-
-    .menu-drawer {
-      width: min(360px, 90vw);
-      height: 100%;
-      background: var(--bg);
-      border-left: 1px solid var(--border);
-      padding: 24px 22px 36px;
-      overflow-y: auto;
-      animation: slideIn 0.22s ease;
-    }
-
-    @keyframes slideIn {
-      from { transform: translateX(24px); opacity: 0; }
-      to { transform: translateX(0); opacity: 1; }
-    }
-
-    .menu-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 24px;
-    }
-
-    .menu-group {
-      margin-bottom: 26px;
-    }
-
-    .menu-group-title {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-bottom: 10px;
-    }
-
-    .menu-link {
-      width: 100%;
-      text-align: left;
-      background: transparent;
-      border: none;
-      color: var(--text);
-      font-family: 'Outfit', sans-serif;
-      font-size: 1.25rem;
-      font-weight: 600;
-      padding: 8px 0;
-      cursor: pointer;
-      display: block;
-    }
-
-    .menu-link:hover {
-      color: var(--accent-purple);
-    }
-
-    .menu-static {
-      color: var(--text);
-      font-family: 'Outfit', sans-serif;
-      font-size: 1.25rem;
-      font-weight: 600;
-      padding: 8px 0;
-      line-height: 1.35;
-      cursor: default;
-      user-select: text;
-    }
-
-    /* Views */
-    .view {
-      display: none;
-      flex: 1;
-      animation: fadeIn 0.3s ease;
-    }
-
-    .view.active {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Hero Section */
-    .hero {
-      position: relative;
-      padding: 84px 20px 56px;
-      text-align: center;
-      overflow: hidden;
-    }
-
-    #geo-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .hero-content {
-      position: relative;
-      z-index: 1;
-      max-width: 700px;
-      margin: 0 auto;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--accent-purple);
-      box-shadow: var(--shadow-sm);
-      margin-bottom: 20px;
-    }
-
-    .badge-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent-teal);
-    }
-
-    .hero h1 {
-      font-size: clamp(2.2rem, 6vw, 3.6rem);
-      font-weight: 800;
-      line-height: 1.08;
-      margin-bottom: 16px;
-    }
-
-    .gradient-text {
-      background: linear-gradient(135deg, #6d28d9 0%, #2563eb 50%, #0d9488 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    .hero p {
-      font-size: clamp(1rem, 2.4vw, 1.15rem);
-      color: var(--text-muted);
-      max-width: 540px;
-      margin: 0 auto;
-    }
-
-    /* Subject Grid (Strictly GenMath & Physics) */
-    .subjects-section {
-      max-width: 1020px;
-      margin: 0 auto;
-      padding: 12px 20px 76px;
-    }
-
-    .subjects-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 26px;
-    }
-
-    @media (max-width: 768px) {
-      .subjects-grid {
-        grid-template-columns: 1fr;
-        gap: 20px;
-      }
-      .hero {
-        padding: 62px 20px 42px;
-      }
-      .pill-btn.secondary-hide {
-        display: none;
-      }
-    }
-
-    .subject-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 30px;
-      cursor: pointer;
-      box-shadow: var(--shadow-md);
-      transition: transform 0.26s ease, box-shadow 0.26s ease, border-color 0.26s ease;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 300px;
-    }
-
-    .subject-card:hover {
-      transform: translateY(-5px);
-      box-shadow: var(--shadow-lg);
-    }
-
-    .subject-card.genmath:hover {
-      border-color: var(--accent-purple);
-    }
-
-    .subject-card.physics:hover {
-      border-color: var(--accent-teal);
-    }
-
-    .card-visual {
-      width: 100%;
-      height: 118px;
-      border-radius: 14px;
-      margin-bottom: 22px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    .genmath .card-visual {
-      background: var(--accent-purple-light);
-    }
-
-    .physics .card-visual {
-      background: var(--accent-teal-light);
-    }
-
-    .card-tag {
-      display: inline-block;
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      margin-bottom: 8px;
-    }
-
+    .subject-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 30px; cursor: pointer; box-shadow: var(--shadow-md); transition: transform 0.26s ease, box-shadow 0.26s ease, border-color 0.26s ease; display: flex; flex-direction: column; justify-content: space-between; min-height: 300px; }
+    .subject-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
+    .subject-card.genmath:hover { border-color: var(--accent-purple); }
+    .subject-card.physics:hover { border-color: var(--accent-teal); }
+    .subject-card.python:hover { border-color: var(--accent-amber-card); }
+    .card-visual { width: 100%; height: 118px; border-radius: 14px; margin-bottom: 22px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .genmath .card-visual { background: var(--accent-purple-light); }
+    .physics .card-visual { background: var(--accent-teal-light); }
+    .python .card-visual { background: var(--accent-amber-light); }
+    .card-tag { display: inline-block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
     .genmath .card-tag { color: var(--accent-purple); }
     .physics .card-tag { color: var(--accent-teal); }
-
-    .subject-card h2 {
-      font-size: 1.65rem;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .subject-card p {
-      color: var(--text-muted);
-      font-size: 0.95rem;
-      margin-bottom: 22px;
-    }
-
-    .card-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-weight: 600;
-      font-size: 0.92rem;
-    }
-
+    .python .card-tag { color: var(--accent-amber-card); }
+    .subject-card h2 { font-size: 1.65rem; font-weight: 700; margin-bottom: 8px; }
+    .subject-card p { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 22px; }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 0.92rem; }
     .genmath .card-footer { color: var(--accent-purple); }
     .physics .card-footer { color: var(--accent-teal); }
+    .python .card-footer { color: var(--accent-amber-card); }
 
-    /* Placeholder Subject View */
-    .subject-page {
-      max-width: 780px;
-      margin: 0 auto;
-      padding: 36px 20px 80px;
-    }
+    .subject-page { max-width: 780px; margin: 0 auto; padding: 28px 20px 80px; }
+    .back-btn { width: 100%; display: inline-flex; align-items: center; gap: 10px; padding: 13px 18px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.94rem; font-weight: 600; cursor: pointer; margin-bottom: 20px; text-align: left; }
+    .back-btn:hover { background: var(--surface-alt); }
+    .placeholder-box { background: var(--surface); border: 1.5px solid var(--border); border-radius: 20px; padding: 34px 22px; text-align: center; box-shadow: var(--shadow-md); }
+    .placeholder-icon { width: 70px; height: 70px; border-radius: 16px; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; }
+    .placeholder-box.genmath .placeholder-icon { background: var(--accent-purple-light); color: var(--accent-purple); }
+    .placeholder-box.physics .placeholder-icon { background: var(--accent-teal-light); color: var(--accent-teal); }
+    .placeholder-box.python .placeholder-icon { background: var(--accent-amber-light); color: var(--accent-amber-card); }
+    .placeholder-box h2 { font-size: clamp(1.75rem, 4vw, 2.3rem); margin-bottom: 8px; }
+    .placeholder-box > p { color: var(--text-muted); max-width: 480px; margin: 0 auto 18px; }
 
-    .back-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      margin-bottom: 28px;
-    }
+    .sketch-topic-list { display: flex; flex-direction: column; gap: 14px; margin-top: 16px; text-align: left; }
+    .sketch-topic-btn { width: 100%; min-height: 54px; padding: 14px 18px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--surface-alt); color: var(--text); font-family: 'Outfit', 'Inter', sans-serif; font-size: 1rem; font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease; }
+    .sketch-topic-btn:hover { transform: translateY(-1px); background: var(--surface); }
+    .placeholder-box.genmath .sketch-topic-btn:hover { border-color: var(--accent-purple); }
+    .placeholder-box.physics .sketch-topic-btn:hover { border-color: var(--accent-teal); }
+    .placeholder-box.python .sketch-topic-btn:hover { border-color: var(--accent-amber-card); }
+    .sketch-topic-main { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
+    .sketch-topic-tag { font-family: 'Inter', sans-serif; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
+    .sketch-topic-meta { font-family: 'Inter', sans-serif; font-size: 0.85rem; color: var(--text-muted); white-space: nowrap; }
 
-    .placeholder-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 54px 26px;
-      text-align: center;
-      box-shadow: var(--shadow-md);
-    }
+    .lesson-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 20px; padding: 28px 22px; box-shadow: var(--shadow-md); text-align: left; }
+    .lesson-meta { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent-amber-card); margin-bottom: 8px; }
+    .lesson-card h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin-bottom: 10px; }
+    .lesson-card > p { color: var(--text-muted); margin-bottom: 18px; }
+    .lesson-blocks { display: flex; flex-direction: column; gap: 14px; }
+    .lesson-block-card { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    pre.lesson-code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.9rem; line-height: 1.55; color: var(--text); white-space: pre-wrap; word-break: break-word; }
 
-    .placeholder-icon {
-      width: 70px;
-      height: 70px;
-      border-radius: 20px;
-      margin: 0 auto 20px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .placeholder-box.genmath .placeholder-icon {
-      background: var(--accent-purple-light);
-      color: var(--accent-purple);
-    }
-
-    .placeholder-box.physics .placeholder-icon {
-      background: var(--accent-teal-light);
-      color: var(--accent-teal);
-    }
-
-    .placeholder-box h2 {
-      font-size: clamp(1.75rem, 4vw, 2.3rem);
-      margin-bottom: 10px;
-    }
-
-    .placeholder-box p {
-      color: var(--text-muted);
-      max-width: 430px;
-      margin: 0 auto 22px;
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 8px 18px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      background: var(--surface-alt);
-      color: var(--text-muted);
-      border: 1px solid var(--border);
-    }
-
-    /* Footer */
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 26px 20px;
-      text-align: center;
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      background: var(--surface);
-    }
-
-    footer strong {
-      color: var(--text);
-    }
+    footer { border-top: 1px solid var(--border); padding: 26px 20px; text-align: center; font-size: 0.88rem; color: var(--text-muted); background: var(--surface); }
+    footer strong { color: var(--text); }
   </style>
 </head>
 <body>
-
-  <!-- Floating Pill Header -->
   <div class="floating-header-wrap">
     <header class="floating-header">
       <div class="brand" onclick="showView('home')">
@@ -538,7 +178,6 @@
         </div>
         <span>QANT Math</span>
       </div>
-
       <div class="header-actions">
         <button class="pill-btn secondary-hide" onclick="showView('genmath')">GenMath</button>
         <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">
@@ -568,27 +207,24 @@
     </header>
   </div>
 
-  <!-- Slide-out Menu Drawer -->
   <div class="menu-backdrop" id="menuBackdrop">
     <aside class="menu-drawer" onclick="event.stopPropagation()">
       <div class="menu-top">
         <strong>QANT Math</strong>
         <button class="icon-btn" id="menuClose" aria-label="Close menu">&times;</button>
       </div>
-
       <div class="menu-group">
         <div class="menu-group-title">Subjects</div>
         <button class="menu-link" onclick="navigateFromMenu('home')">Home</button>
         <button class="menu-link" onclick="navigateFromMenu('genmath')">GenMath</button>
         <button class="menu-link" onclick="navigateFromMenu('physics')">Physics</button>
+        <button class="menu-link" onclick="navigateFromMenu('python')">Python</button>
       </div>
-
       <div class="menu-group">
         <div class="menu-group-title">Section &amp; Strand</div>
         <div class="menu-static">Engineering</div>
         <div class="menu-static">Descartes</div>
       </div>
-
       <div class="menu-group">
         <div class="menu-group-title">School</div>
         <div class="menu-static">Pansol Integrated National High School (PINHS)</div>
@@ -596,72 +232,43 @@
     </aside>
   </div>
 
-  <!-- HOME VIEW -->
   <main id="view-home" class="view active">
     <section class="hero">
       <canvas id="geo-canvas"></canvas>
       <div class="hero-content">
-        <div class="badge">
-          <span class="badge-dot"></span>
-          QANT Math &bull; Learning
-        </div>
-        <h1>
-          Learn <span class="gradient-text">GenMath &amp; Physics</span><br />
-          the interactive way.
-        </h1>
-        <p>
-          Clean, distraction-free learning with only General Mathematics and Physics.
-        </p>
+        <div class="badge"><span class="badge-dot"></span>QANT Math &bull; Learning</div>
+        <h1>Learn <span class="gradient-text">GenMath, Physics &amp; Python</span><br />the interactive way.</h1>
+        <p>Clean, distraction-free learning workspaces for General Mathematics, Physics, and Python.</p>
       </div>
     </section>
 
     <section class="subjects-section">
       <div class="subjects-grid">
-        <!-- GenMath Card (Compound curve + bouncy bars) -->
         <article class="subject-card genmath" onclick="showView('genmath')">
           <div>
             <div class="card-visual">
               <svg width="116" height="86" viewBox="0 0 116 86" fill="none">
-                <defs>
-                  <path
-                    id="compound-curve"
-                    d="M 16 68 Q 52 65 72 47 T 102 18"
-                  />
-                </defs>
-
-                <!-- Baseline -->
+                <defs><path id="compound-curve" d="M 16 68 Q 52 65 72 47 T 102 18" /></defs>
                 <line x1="12" y1="72" x2="104" y2="72" stroke="#8b5cf6" stroke-width="2" stroke-opacity="0.45" stroke-linecap="round" />
-
-                <!-- Bar 1 -->
                 <rect x="20" y="58" width="12" height="14" rx="3" fill="#8b5cf6" fill-opacity="0.28" stroke="#6d28d9" stroke-width="2">
-                  <animate attributeName="y" values="58;58;51;60;56;58" keyTimes="0;0.14;0.20;0.27;0.34;1" dur="3.6s" repeatCount="indefinite" />
-                  <animate attributeName="height" values="14;14;21;12;16;14" keyTimes="0;0.14;0.20;0.27;0.34;1" dur="3.6s" repeatCount="indefinite" />
+                  <animate attributeName="y" values="58;58;51;60;56;58" keyTimes="0;0.14;0.20;0.27;0.34;1" dur="3.6s" begin="0s;indefinite" restart="always" repeatCount="indefinite" />
+                  <animate attributeName="height" values="14;14;21;12;16;14" keyTimes="0;0.14;0.20;0.27;0.34;1" dur="3.6s" begin="0s;indefinite" restart="always" repeatCount="indefinite" />
                 </rect>
-
-                <!-- Bar 2 -->
                 <rect x="40" y="49" width="12" height="23" rx="3" fill="#8b5cf6" fill-opacity="0.38" stroke="#6d28d9" stroke-width="2">
-                  <animate attributeName="y" values="49;49;40;52;47;49" keyTimes="0;0.32;0.38;0.45;0.52;1" dur="3.6s" repeatCount="indefinite" />
-                  <animate attributeName="height" values="23;23;32;20;25;23" keyTimes="0;0.32;0.38;0.45;0.52;1" dur="3.6s" repeatCount="indefinite" />
+                  <animate attributeName="y" values="49;49;40;52;47;49" keyTimes="0;0.32;0.38;0.45;0.52;1" dur="3.6s" begin="0s;indefinite" restart="always" repeatCount="indefinite" />
+                  <animate attributeName="height" values="23;23;32;20;25;23" keyTimes="0;0.32;0.38;0.45;0.52;1" dur="3.6s" begin="0s;indefinite" restart="always" repeatCount="indefinite" />
                 </rect>
-
-                <!-- Bar 3 -->
                 <rect x="60" y="36" width="12" height="36" rx="3" fill="#8b5cf6" fill-opacity="0.50" stroke="#6d28d9" stroke-width="2">
-                  <animate attributeName="y" values="36;36;25;40;34;36" keyTimes="0;0.52;0.58;0.65;0.72;1" dur="3.6s" repeatCount="indefinite" />
-                  <animate attributeName="height" values="36;36;47;32;38;36" keyTimes="0;0.52;0.58;0.65;0.72;1" dur="3.6s" repeatCount="indefinite" />
+                  <animate attributeName="y" values="36;36;25;40;34;36" keyTimes="0;0.52;0.58;0.65;0.72;1" dur="3.6s" begin="0s;indefinite" restart="always" repeatCount="indefinite" />
+                  <animate attributeName="height" values="36;36;47;32;38;36" keyTimes="0;0.52;0.58;0.65;0.72;1" dur="3.6s" begin="0s;indefinite" restart="always" repeatCount="indefinite" />
                 </rect>
-
-                <!-- Bar 4 -->
                 <rect x="80" y="20" width="12" height="52" rx="3" fill="#8b5cf6" fill-opacity="0.65" stroke="#6d28d9" stroke-width="2">
-                  <animate attributeName="y" values="20;20;9;25;18;20" keyTimes="0;0.74;0.80;0.87;0.94;1" dur="3.6s" repeatCount="indefinite" />
-                  <animate attributeName="height" values="52;52;63;47;54;52" keyTimes="0;0.74;0.80;0.87;0.94;1" dur="3.6s" repeatCount="indefinite" />
+                  <animate attributeName="y" values="20;20;9;25;18;20" keyTimes="0;0.74;0.80;0.87;0.94;1" dur="3.6s" begin="0s;indefinite" restart="always" repeatCount="indefinite" />
+                  <animate attributeName="height" values="52;52;63;47;54;52" keyTimes="0;0.74;0.80;0.87;0.94;1" dur="3.6s" begin="0s;indefinite" restart="always" repeatCount="indefinite" />
                 </rect>
-
-                <!-- Compound curve -->
                 <use href="#compound-curve" stroke="#8b5cf6" stroke-width="2.8" stroke-linecap="round" />
-
-                <!-- Looping blue dot -->
                 <circle r="4.5" fill="#2563eb">
-                  <animateMotion dur="3.6s" repeatCount="indefinite" rotate="auto">
+                  <animateMotion dur="3.6s" begin="0s;indefinite" restart="always" repeatCount="indefinite" rotate="auto">
                     <mpath href="#compound-curve" />
                   </animateMotion>
                 </circle>
@@ -669,48 +276,21 @@
             </div>
             <span class="card-tag">Content 01</span>
             <h2>GenMath</h2>
-            <p>General Mathematics workspace ready for future topics.</p>
+            <p>General Mathematics workspace ready for your topics.</p>
           </div>
-          <div class="card-footer">
-            <span>Open GenMath</span>
-            <span>&rarr;</span>
-          </div>
+          <div class="card-footer"><span>Open GenMath</span><span>&rarr;</span></div>
         </article>
 
-        <!-- Physics Card -->
         <article class="subject-card physics" onclick="showView('physics')">
           <div>
             <div class="card-visual">
               <svg width="110" height="84" viewBox="0 0 110 84" fill="none">
-                <defs>
-                  <!-- Pre-rotated ellipse (cx=55, cy=42, rx=40, ry=15, -22 deg) -->
-                  <path
-                    id="physics-orbit-path"
-                    d="M 17.91 55.98 A 40 15 -22 1 1 92.09 28.02 A 40 15 -22 1 1 17.91 55.98 Z"
-                  />
-                </defs>
-
-                <!-- Orbit 1 (exact path of the dot) -->
+                <defs><path id="physics-orbit-path" d="M 17.91 55.98 A 40 15 -22 1 1 92.09 28.02 A 40 15 -22 1 1 17.91 55.98 Z" /></defs>
                 <use href="#physics-orbit-path" stroke="#0d9488" stroke-width="2.5" />
-
-                <!-- Orbit 2 -->
-                <ellipse
-                  cx="55"
-                  cy="42"
-                  rx="40"
-                  ry="15"
-                  stroke="#0d9488"
-                  stroke-width="2.5"
-                  transform="rotate(22 55 42)"
-                  stroke-opacity="0.65"
-                />
-
-                <!-- Nucleus -->
+                <ellipse cx="55" cy="42" rx="40" ry="15" stroke="#0d9488" stroke-width="2.5" transform="rotate(22 55 42)" stroke-opacity="0.65" />
                 <circle cx="55" cy="42" r="7" fill="#0d9488" />
-
-                <!-- Yellow dot orbiting cleanly around the ring -->
                 <circle r="4.5" fill="#f59e0b">
-                  <animateMotion dur="3.6s" repeatCount="indefinite" rotate="auto">
+                  <animateMotion dur="3.6s" begin="0s;indefinite" restart="always" repeatCount="indefinite" rotate="auto">
                     <mpath href="#physics-orbit-path" />
                   </animateMotion>
                 </circle>
@@ -718,59 +298,123 @@
             </div>
             <span class="card-tag">Content 02</span>
             <h2>Physics</h2>
-            <p>Physics workspace ready for future topics.</p>
+            <p>Physics workspace ready for your topics.</p>
           </div>
-          <div class="card-footer">
-            <span>Open Physics</span>
-            <span>&rarr;</span>
+          <div class="card-footer"><span>Open Physics</span><span>&rarr;</span></div>
+        </article>
+
+        <article class="subject-card python" onclick="showView('python')">
+          <div>
+            <div class="card-visual">
+              <svg width="110" height="84" viewBox="0 0 110 84" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="20" y="18" width="70" height="48" rx="9" stroke="#f59e0b" stroke-width="2.6" fill="#f59e0b" fill-opacity="0.14"/>
+                <polyline points="35,34 45,42 35,50" stroke="#f59e0b" stroke-width="2.8"/>
+                <line x1="53" y1="50" x2="73" y2="50" stroke="#f59e0b" stroke-width="2.8">
+                  <animate attributeName="opacity" values="1;0.15;1" dur="1.2s" begin="0s;indefinite" restart="always" repeatCount="indefinite" />
+                </line>
+              </svg>
+            </div>
+            <span class="card-tag">Content 03</span>
+            <h2>Python</h2>
+            <p>Python lesson workspace ready for your topics.</p>
           </div>
+          <div class="card-footer"><span>Open Python</span><span>&rarr;</span></div>
         </article>
       </div>
     </section>
   </main>
 
-  <!-- GENMATH VIEW -->
   <section id="view-genmath" class="view">
     <div class="subject-page">
       <button class="back-btn" onclick="showView('home')">&larr; Back to QANT Math</button>
       <div class="placeholder-box genmath">
-        <div class="placeholder-icon">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polygon points="12 2 22 20 2 20"></polygon>
-          </svg>
-        </div>
+        <div class="placeholder-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 22 20 2 20"></polygon></svg></div>
         <h2>GenMath</h2>
-        <p>No topics added yet. This space is ready for your General Mathematics lessons.</p>
-        <div class="status-pill">Topics coming soon</div>
+        <p id="genmath-desc">General Mathematics workspace ready for your topics.</p>
+        <div class="sketch-topic-list" id="topics-genmath"></div>
       </div>
     </div>
   </section>
 
-  <!-- PHYSICS VIEW -->
   <section id="view-physics" class="view">
     <div class="subject-page">
       <button class="back-btn" onclick="showView('home')">&larr; Back to QANT Math</button>
       <div class="placeholder-box physics">
-        <div class="placeholder-icon">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="3"></circle>
-            <ellipse cx="12" cy="12" rx="10" ry="4"></ellipse>
-            <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"></ellipse>
-          </svg>
-        </div>
+        <div class="placeholder-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><ellipse cx="12" cy="12" rx="10" ry="4"></ellipse><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"></ellipse></svg></div>
         <h2>Physics</h2>
-        <p>No topics added yet. This space is ready for your Physics lessons.</p>
-        <div class="status-pill">Topics coming soon</div>
+        <p id="physics-desc">Physics workspace ready for your topics.</p>
+        <div class="sketch-topic-list" id="topics-physics"></div>
       </div>
     </div>
   </section>
 
-  <!-- Footer -->
+  <section id="view-python" class="view">
+    <div class="subject-page">
+      <button class="back-btn" onclick="showView('home')">&larr; Back to QANT Math</button>
+      <div class="placeholder-box python">
+        <div class="placeholder-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 8 12 12 7 16"></polyline><line x1="13" y1="16" x2="18" y2="16"></line></svg></div>
+        <h2>Python</h2>
+        <p id="python-desc">Python lesson workspace ready for your topics.</p>
+        <div class="sketch-topic-list" id="topics-python"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-lesson" class="view">
+    <div class="subject-page">
+      <button class="back-btn" id="lessonBackBtn" onclick="showView('python')">&larr; Back to Topics</button>
+      <div class="lesson-card">
+        <div class="lesson-meta" id="lessonSubjectLabel">Python</div>
+        <h2 id="lessonTitle">Topic Title</h2>
+        <p id="lessonSummary">Topic summary.</p>
+        <div class="lesson-blocks" id="lessonBlocks"></div>
+      </div>
+    </div>
+  </section>
+
   <footer>
     <strong>QANT MATH</strong> &bull; Sade &bull; Engineering &bull; Descartes &bull; Pansol Integrated National High School (PINHS)
   </footer>
 
+  <script src="topics-genmath.js"></script>
+  <script src="topics-physics.js"></script>
+  <script src="topics-python.js"></script>
+  <script src="topic-builder.js"></script>
+
   <script>
+    const SUBJECTS = ['genmath', 'physics', 'python'];
+    const MC_COLORS = {
+      '0': '#000000',
+      '1': '#0000aa',
+      '2': '#00aa00',
+      '3': '#00aaaa',
+      '4': '#aa0000',
+      '5': '#aa00aa',
+      '6': '#ffaa00',
+      '7': '#aaaaaa',
+      '8': '#555555',
+      '9': '#5555ff',
+      'a': '#55ff55',
+      'b': '#55ffff',
+      'c': '#ff5555',
+      'd': '#ff55ff',
+      'e': '#ffff55',
+      'f': '#ffffff'
+    };
+
+    function restartSvgAnimations() {
+      document.querySelectorAll('svg').forEach(svg => {
+        if (typeof svg.setCurrentTime === 'function') {
+          try { svg.setCurrentTime(0); } catch (_) {}
+        }
+        svg.querySelectorAll('animate, animateMotion').forEach(anim => {
+          if (typeof anim.beginElement === 'function') {
+            try { anim.beginElement(); } catch (_) {}
+          }
+        });
+      });
+    }
+
     function showView(name) {
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       const target = document.getElementById('view-' + name);
@@ -778,9 +422,171 @@
         target.classList.add('active');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
+      restartSvgAnimations();
     }
 
-    // Menu Drawer
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function parseMinecraftCodes(text) {
+      const input = String(text || '');
+      let color = null;
+      let bold = false;
+      let buf = '';
+      let out = '';
+
+      const flush = () => {
+        if (!buf) return;
+        const safe = escapeHtml(buf);
+        const colorStyle = color ? `color:${color};` : '';
+        if (bold) {
+          out += `<span class="mc-bold" style="${colorStyle}">${safe}</span>`;
+        } else if (color) {
+          out += `<span style="${colorStyle}">${safe}</span>`;
+        } else {
+          out += safe;
+        }
+        buf = '';
+      };
+
+      for (let i = 0; i < input.length; i++) {
+        const ch = input[i];
+        if (ch === '§' && i + 1 < input.length) {
+          const code = input[i + 1].toLowerCase();
+          if (Object.prototype.hasOwnProperty.call(MC_COLORS, code)) {
+            flush();
+            color = MC_COLORS[code];
+            i++;
+            continue;
+          }
+          if (code === 'l') {
+            flush();
+            bold = true;
+            i++;
+            continue;
+          }
+          if (code === 'r') {
+            flush();
+            color = null;
+            bold = false;
+            i++;
+            continue;
+          }
+        }
+        buf += ch;
+      }
+
+      flush();
+      return out;
+    }
+
+    function formatMathTokens(expr) {
+      return parseMinecraftCodes(expr)
+        .replace(/\s*\*\s*/g, ' &middot; ')
+        .replace(/\b([A-Za-z])\b/g, '<i>$1</i>');
+    }
+
+    function replaceFractionsInText(text) {
+      const tokens = [];
+      const withPlaceholders = String(text).replace(/frac\(([^()]+),\s*([^()]+)\)/g, (_, num, den) => {
+        const id = tokens.length;
+        tokens.push(
+          `<span class="math-frac"><span class="math-num">${formatMathTokens(num.trim())}</span><span class="math-den">${formatMathTokens(den.trim())}</span></span>`
+        );
+        return `@@FRAC${id}@@`;
+      });
+
+      return parseMinecraftCodes(withPlaceholders).replace(/@@FRAC(\d+)@@/g, (_, id) => tokens[Number(id)] || '');
+    }
+
+    function formatRichTextHtml(rawText) {
+      return String(rawText || '')
+        .split('\n')
+        .map(line => {
+          if (!line.trim()) return '<div class="math-gap"></div>';
+          const eq = line.match(/^\s*([A-Za-z0-9_]+)\s*=\s*(.+)$/);
+          if (eq && /frac\(/.test(eq[2])) {
+            return `<div class="math-equation"><span class="math-prefix">${formatMathTokens(eq[1])} =</span>${replaceFractionsInText(eq[2])}</div>`;
+          }
+          if (/frac\(/.test(line)) {
+            return `<div class="math-equation">${replaceFractionsInText(line)}</div>`;
+          }
+          return `<div class="math-line">${parseMinecraftCodes(line)}</div>`;
+        })
+        .join('');
+    }
+
+    function openTopic(subject, index) {
+      const list = (window.QANT_TOPICS && window.QANT_TOPICS[subject]) || [];
+      const item = list[index];
+      if (!item) return;
+
+      document.getElementById('lessonSubjectLabel').textContent = subject.toUpperCase();
+      document.getElementById('lessonTitle').innerHTML = parseMinecraftCodes(item.title || 'Untitled Topic');
+
+      const summaryEl = document.getElementById('lessonSummary');
+      const rawSummary = item.summary || '';
+      if (/frac\(|§/.test(rawSummary)) summaryEl.innerHTML = formatRichTextHtml(rawSummary);
+      else summaryEl.textContent = rawSummary;
+
+      const blocksEl = document.getElementById('lessonBlocks');
+      if (blocksEl) {
+        blocksEl.innerHTML = '';
+        const boxes = Array.isArray(item.boxes) ? item.boxes : (item.code ? [item.code] : []);
+        boxes.forEach(boxText => {
+          const card = document.createElement('div');
+          card.className = 'lesson-block-card';
+          if (/frac\(|§/.test(String(boxText || ''))) {
+            const wrap = document.createElement('div');
+            wrap.className = 'math-box';
+            wrap.innerHTML = formatRichTextHtml(boxText);
+            card.appendChild(wrap);
+          } else {
+            const pre = document.createElement('pre');
+            pre.className = 'lesson-code';
+            pre.textContent = boxText;
+            card.appendChild(pre);
+          }
+          blocksEl.appendChild(card);
+        });
+      }
+
+      const backBtn = document.getElementById('lessonBackBtn');
+      if (backBtn) {
+        backBtn.onclick = () => showView(subject);
+        backBtn.textContent = `\u2190 Back to ${subject.charAt(0).toUpperCase() + subject.slice(1)}`;
+      }
+
+      showView('lesson');
+    }
+
+    function renderPermanentTopics() {
+      if (document.getElementById('tb-bar-genmath')) return;
+
+      SUBJECTS.forEach(subject => {
+        const listEl = document.getElementById('topics-' + subject);
+        const items = (window.QANT_TOPICS && window.QANT_TOPICS[subject]) || [];
+        if (!listEl) return;
+
+        listEl.innerHTML = '';
+        items.forEach((item, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'sketch-topic-btn';
+          btn.innerHTML = `
+            <span class="sketch-topic-main">
+              <span>${parseMinecraftCodes(item.title || `Topic ${idx + 1}`)}</span>
+              ${item.tag ? `<span class="sketch-topic-tag">${parseMinecraftCodes(item.tag)}</span>` : ''}
+            </span>
+            <span class="sketch-topic-meta">&rarr;</span>
+          `;
+          btn.addEventListener('click', () => openTopic(subject, idx));
+          listEl.appendChild(btn);
+        });
+      });
+    }
+
     const menuBackdrop = document.getElementById('menuBackdrop');
     document.getElementById('menuOpen').addEventListener('click', () => menuBackdrop.classList.add('open'));
     document.getElementById('menuClose').addEventListener('click', () => menuBackdrop.classList.remove('open'));
@@ -791,7 +597,6 @@
       showView(viewName);
     }
 
-    // Theme Toggle (Dark mode default)
     const html = document.documentElement;
     const themeToggle = document.getElementById('themeToggle');
     const sunIcon = document.getElementById('sunIcon');
@@ -799,36 +604,43 @@
 
     function applyTheme(theme) {
       html.setAttribute('data-theme', theme);
-      localStorage.setItem('qant-theme', theme);
+      try { localStorage.setItem('qant-theme', theme); } catch (_) {}
       sunIcon.style.display = theme === 'dark' ? 'block' : 'none';
       moonIcon.style.display = theme === 'dark' ? 'none' : 'block';
     }
 
-    applyTheme(localStorage.getItem('qant-theme') || 'dark');
+    let savedTheme = 'dark';
+    try { savedTheme = localStorage.getItem('qant-theme') || 'dark'; } catch (_) {}
+    applyTheme(savedTheme);
 
     themeToggle.addEventListener('click', () => {
-      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      applyTheme(next);
+      applyTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
     });
 
-    // Floating Geometric Background
     const canvas = document.getElementById('geo-canvas');
     const ctx = canvas.getContext('2d');
     let shapes = [];
+    let rafId = null;
     const colors = ['#6d28d9', '#0d9488', '#2563eb', '#f59e0b', '#8b5cf6'];
 
     function resizeCanvas() {
-      canvas.width = canvas.offsetWidth;
-      canvas.height = canvas.offsetHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = canvas.offsetWidth || canvas.parentElement.clientWidth || window.innerWidth;
+      const height = canvas.offsetHeight || canvas.parentElement.clientHeight || 260;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { width, height };
     }
 
     function createShapes() {
+      const { width, height } = resizeCanvas();
       shapes = [];
       const count = window.innerWidth < 640 ? 10 : 18;
       for (let i = 0; i < count; i++) {
         shapes.push({
-          x: Math.random() * canvas.width,
-          y: Math.random() * canvas.height,
+          x: Math.random() * width,
+          y: Math.random() * height,
           size: 10 + Math.random() * 18,
           sides: Math.floor(Math.random() * 4) + 3,
           angle: Math.random() * Math.PI * 2,
@@ -854,32 +666,40 @@
     }
 
     function animate() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      shapes.forEach(s => {
+      const width = canvas.offsetWidth || window.innerWidth;
+      const height = canvas.offsetHeight || 260;
+      ctx.clearRect(0, 0, width, height);
+
+      for (const s of shapes) {
         s.x += s.vx;
         s.y += s.vy;
         s.angle += s.spin;
-        if (s.x < -40) s.x = canvas.width + 40;
-        if (s.x > canvas.width + 40) s.x = -40;
-        if (s.y < -40) s.y = canvas.height + 40;
-        if (s.y > canvas.height + 40) s.y = -40;
+
+        if (s.x < -s.size) s.x = width + s.size;
+        if (s.x > width + s.size) s.x = -s.size;
+        if (s.y < -s.size) s.y = height + s.size;
+        if (s.y > height + s.size) s.y = -s.size;
 
         ctx.save();
         ctx.globalAlpha = s.alpha;
-        ctx.fillStyle = s.color;
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 1.6;
         drawPolygon(s.x, s.y, s.size, s.sides, s.angle);
-        ctx.fill();
+        ctx.stroke();
         ctx.restore();
-      });
-      requestAnimationFrame(animate);
+      }
+
+      rafId = requestAnimationFrame(animate);
     }
 
-    resizeCanvas();
+    renderPermanentTopics();
     createShapes();
     animate();
+
     window.addEventListener('resize', () => {
-      resizeCanvas();
+      cancelAnimationFrame(rafId);
       createShapes();
+      animate();
     });
   </script>
 </body>
