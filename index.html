@@ -53,14 +53,14 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: auto; }
 
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.6;
-      transition: background-color 0.3s ease, color 0.3s ease;
+      transition: background-color 0.2s ease, color 0.2s ease;
       overflow-x: hidden;
       min-height: 100vh;
       display: flex;
@@ -80,15 +80,15 @@
     .brand { display: flex; align-items: center; gap: 9px; font-size: 1.12rem; font-weight: 800; color: var(--text); cursor: pointer; white-space: nowrap; }
     .brand-icon { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, #6d28d9, #0d9488); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .header-actions { display: flex; align-items: center; gap: 8px; }
-    .pill-btn { height: 38px; padding: 0 15px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.86rem; font-weight: 600; cursor: pointer; transition: transform 0.18s ease, background 0.18s ease; white-space: nowrap; }
+    .pill-btn { height: 38px; padding: 0 15px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.86rem; font-weight: 600; cursor: pointer; transition: transform 0.14s ease, background 0.14s ease; white-space: nowrap; }
     .pill-btn:hover { background: var(--surface-alt); transform: translateY(-1px); }
-    .icon-btn { width: 38px; height: 38px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.18s ease, background 0.18s ease; flex-shrink: 0; }
+    .icon-btn { width: 38px; height: 38px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.14s ease, background 0.14s ease; flex-shrink: 0; }
     .icon-btn:hover { background: var(--surface-alt); transform: translateY(-1px); }
 
     .menu-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.52); backdrop-filter: blur(4px); z-index: 200; display: none; justify-content: flex-end; }
     .menu-backdrop.open { display: flex; }
-    .menu-drawer { width: min(360px, 90vw); height: 100%; background: var(--bg); border-left: 1px solid var(--border); padding: 24px 22px 36px; overflow-y: auto; animation: slideIn 0.22s ease; }
-    @keyframes slideIn { from { transform: translateX(24px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    .menu-drawer { width: min(360px, 90vw); height: 100%; background: var(--bg); border-left: 1px solid var(--border); padding: 24px 22px 36px; overflow-y: auto; animation: slideIn 0.16s ease; }
+    @keyframes slideIn { from { transform: translateX(20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
     .menu-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
     .menu-group { margin-bottom: 24px; }
     .menu-group-title { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 10px; }
@@ -96,9 +96,9 @@
     .menu-link:hover { color: var(--accent-purple); }
     .menu-static { color: var(--text); font-family: 'Outfit', sans-serif; font-size: 1.15rem; font-weight: 600; padding: 6px 0; line-height: 1.35; }
 
-    .view { display: none; flex: 1; animation: fadeIn 0.3s ease; }
+    .view { display: none; flex: 1; animation: fadeIn 0.1s ease; }
     .view.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn { from { opacity: 0.4; } to { opacity: 1; } }
 
     .hero { position: relative; padding: 84px 20px 56px; text-align: center; overflow: hidden; }
     #geo-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
@@ -113,8 +113,8 @@
     .subjects-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
     @media (max-width: 900px) { .subjects-grid { grid-template-columns: 1fr; gap: 20px; } .hero { padding: 62px 20px 42px; } .pill-btn.secondary-hide { display: none; } }
 
-    .subject-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 30px; cursor: pointer; box-shadow: var(--shadow-md); transition: transform 0.26s ease, box-shadow 0.26s ease, border-color 0.26s ease; display: flex; flex-direction: column; justify-content: space-between; min-height: 300px; }
-    .subject-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
+    .subject-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 30px; cursor: pointer; box-shadow: var(--shadow-md); transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; display: flex; flex-direction: column; justify-content: space-between; min-height: 300px; }
+    .subject-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
     .subject-card.genmath:hover { border-color: var(--accent-purple); }
     .subject-card.physics:hover { border-color: var(--accent-teal); }
     .subject-card.python:hover { border-color: var(--accent-amber-card); }
@@ -145,7 +145,7 @@
     .placeholder-box > p { color: var(--text-muted); max-width: 480px; margin: 0 auto 18px; }
 
     .sketch-topic-list { display: flex; flex-direction: column; gap: 14px; margin-top: 16px; text-align: left; }
-    .sketch-topic-btn { width: 100%; min-height: 54px; padding: 14px 18px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--surface-alt); color: var(--text); font-family: 'Outfit', 'Inter', sans-serif; font-size: 1rem; font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease; }
+    .sketch-topic-btn { width: 100%; min-height: 54px; padding: 14px 18px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--surface-alt); color: var(--text); font-family: 'Outfit', 'Inter', sans-serif; font-size: 1rem; font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease; touch-action: manipulation; }
     .sketch-topic-btn:hover { transform: translateY(-1px); background: var(--surface); }
     .placeholder-box.genmath .sketch-topic-btn:hover { border-color: var(--accent-purple); }
     .placeholder-box.physics .sketch-topic-btn:hover { border-color: var(--accent-teal); }
@@ -403,8 +403,94 @@
       'f': '#ffffff'
     };
 
+    const canvas = document.getElementById('geo-canvas');
+    const ctx = canvas.getContext('2d');
+    let shapes = [];
+    let rafId = null;
+    const colors = ['#6d28d9', '#0d9488', '#2563eb', '#f59e0b', '#8b5cf6'];
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = canvas.offsetWidth || canvas.parentElement.clientWidth || window.innerWidth;
+      const height = canvas.offsetHeight || canvas.parentElement.clientHeight || 260;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { width, height };
+    }
+
+    function createShapes() {
+      const { width, height } = resizeCanvas();
+      shapes = [];
+      const count = window.innerWidth < 640 ? 10 : 18;
+      for (let i = 0; i < count; i++) {
+        shapes.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          size: 10 + Math.random() * 18,
+          sides: Math.floor(Math.random() * 4) + 3,
+          angle: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 0.008,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: (Math.random() - 0.5) * 0.35,
+          color: colors[i % colors.length],
+          alpha: 0.14 + Math.random() * 0.14
+        });
+      }
+    }
+
+    function drawPolygon(x, y, radius, sides, angle) {
+      ctx.beginPath();
+      for (let i = 0; i < sides; i++) {
+        const a = angle + (i * Math.PI * 2) / sides;
+        const px = x + Math.cos(a) * radius;
+        const py = y + Math.sin(a) * radius;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+    }
+
+    function animate() {
+      const width = canvas.offsetWidth || window.innerWidth;
+      const height = canvas.offsetHeight || 260;
+      ctx.clearRect(0, 0, width, height);
+
+      for (const s of shapes) {
+        s.x += s.vx;
+        s.y += s.vy;
+        s.angle += s.spin;
+
+        if (s.x < -s.size) s.x = width + s.size;
+        if (s.x > width + s.size) s.x = -s.size;
+        if (s.y < -s.size) s.y = height + s.size;
+        if (s.y > height + s.size) s.y = -s.size;
+
+        ctx.save();
+        ctx.globalAlpha = s.alpha;
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 1.6;
+        drawPolygon(s.x, s.y, s.size, s.sides, s.angle);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      rafId = requestAnimationFrame(animate);
+    }
+
+    function startGeoCanvas() {
+      if (rafId) return;
+      animate();
+    }
+
+    function stopGeoCanvas() {
+      if (!rafId) return;
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+
     function restartSvgAnimations() {
-      document.querySelectorAll('svg').forEach(svg => {
+      document.querySelectorAll('#view-home svg').forEach(svg => {
         if (typeof svg.setCurrentTime === 'function') {
           try { svg.setCurrentTime(0); } catch (_) {}
         }
@@ -428,11 +514,15 @@
       if (target) {
         target.classList.add('active');
         const savedY = viewScrollPositions[name] || 0;
-        requestAnimationFrame(() => {
-          window.scrollTo({ top: savedY, behavior: 'instant' });
-        });
+        window.scrollTo(0, savedY);
       }
-      restartSvgAnimations();
+
+      if (name === 'home') {
+        restartSvgAnimations();
+        startGeoCanvas();
+      } else {
+        stopGeoCanvas();
+      }
     }
 
     function escapeHtml(str) {
@@ -627,89 +717,16 @@
       applyTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
     });
 
-    const canvas = document.getElementById('geo-canvas');
-    const ctx = canvas.getContext('2d');
-    let shapes = [];
-    let rafId = null;
-    const colors = ['#6d28d9', '#0d9488', '#2563eb', '#f59e0b', '#8b5cf6'];
-
-    function resizeCanvas() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const width = canvas.offsetWidth || canvas.parentElement.clientWidth || window.innerWidth;
-      const height = canvas.offsetHeight || canvas.parentElement.clientHeight || 260;
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      return { width, height };
-    }
-
-    function createShapes() {
-      const { width, height } = resizeCanvas();
-      shapes = [];
-      const count = window.innerWidth < 640 ? 10 : 18;
-      for (let i = 0; i < count; i++) {
-        shapes.push({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          size: 10 + Math.random() * 18,
-          sides: Math.floor(Math.random() * 4) + 3,
-          angle: Math.random() * Math.PI * 2,
-          spin: (Math.random() - 0.5) * 0.008,
-          vx: (Math.random() - 0.5) * 0.35,
-          vy: (Math.random() - 0.5) * 0.35,
-          color: colors[i % colors.length],
-          alpha: 0.14 + Math.random() * 0.14
-        });
-      }
-    }
-
-    function drawPolygon(x, y, radius, sides, angle) {
-      ctx.beginPath();
-      for (let i = 0; i < sides; i++) {
-        const a = angle + (i * Math.PI * 2) / sides;
-        const px = x + Math.cos(a) * radius;
-        const py = y + Math.sin(a) * radius;
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-    }
-
-    function animate() {
-      const width = canvas.offsetWidth || window.innerWidth;
-      const height = canvas.offsetHeight || 260;
-      ctx.clearRect(0, 0, width, height);
-
-      for (const s of shapes) {
-        s.x += s.vx;
-        s.y += s.vy;
-        s.angle += s.spin;
-
-        if (s.x < -s.size) s.x = width + s.size;
-        if (s.x > width + s.size) s.x = -s.size;
-        if (s.y < -s.size) s.y = height + s.size;
-        if (s.y > height + s.size) s.y = -s.size;
-
-        ctx.save();
-        ctx.globalAlpha = s.alpha;
-        ctx.strokeStyle = s.color;
-        ctx.lineWidth = 1.6;
-        drawPolygon(s.x, s.y, s.size, s.sides, s.angle);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      rafId = requestAnimationFrame(animate);
-    }
-
     renderPermanentTopics();
     createShapes();
-    animate();
+    startGeoCanvas();
 
     window.addEventListener('resize', () => {
-      cancelAnimationFrame(rafId);
+      stopGeoCanvas();
       createShapes();
-      animate();
+      if (document.getElementById('view-home').classList.contains('active')) {
+        startGeoCanvas();
+      }
     });
   </script>
 </body>
