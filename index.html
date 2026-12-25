@@ -383,6 +383,7 @@
 
   <script>
     const SUBJECTS = ['genmath', 'physics', 'python'];
+    const viewScrollPositions = {};
     const MC_COLORS = {
       '0': '#000000',
       '1': '#0000aa',
@@ -416,11 +417,20 @@
     }
 
     function showView(name) {
+      const current = document.querySelector('.view.active');
+      if (current) {
+        const currentName = current.id.replace(/^view-/, '');
+        viewScrollPositions[currentName] = window.scrollY;
+      }
+
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       const target = document.getElementById('view-' + name);
       if (target) {
         target.classList.add('active');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const savedY = viewScrollPositions[name] || 0;
+        requestAnimationFrame(() => {
+          window.scrollTo({ top: savedY, behavior: 'instant' });
+        });
       }
       restartSvgAnimations();
     }
